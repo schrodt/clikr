@@ -58,8 +58,8 @@ Voraussetzung ist Android 8.0 oder neuer.
 1. Unter **Songs** einen neuen Song anlegen.
 2. **Teile** anlegen, z. B. „Strophe: 8 Takte, 4/4, 96 BPM“ und „Refrain: 8 Takte, 6/8, 120 BPM“.
    Wechselt die Taktart innerhalb eines Teils, unter **Taktfolge** mit „+ Takt“ weitere Takte anlegen.
-3. Im **Ablauf** die Teile in der gewünschten Reihenfolge hinzufügen und bei Bedarf wiederholen. Zum Umsortieren
-   einen Eintrag gedrückt halten und ziehen.
+3. Im Reiter **Ablauf** die Teile in der gewünschten Reihenfolge hinzufügen. Über **⋮** lässt sich ein Eintrag
+   wiederholen, direkt danach nochmal einfügen oder entfernen. Zum Umsortieren einen Eintrag gedrückt halten und ziehen.
 4. **Song abspielen** tippen: clikr zählt vor und folgt dem Ablauf bis zum Ende.
 
 Songs werden automatisch gespeichert.

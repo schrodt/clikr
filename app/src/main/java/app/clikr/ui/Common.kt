@@ -43,7 +43,8 @@ fun BeatDots(accents: List<Accent>, current: Int?, modifier: Modifier = Modifier
                 accent == Accent.MUTE -> Color.Transparent
                 else -> base.copy(alpha = 0.35f)
             }
-            val gap = if (i > 0 && (accent == Accent.STRONG || accent == Accent.MEDIUM)) 14.dp else 5.dp
+            // Fester Abstand: Die Betonung zeigt sich nur in der Farbe, damit die Punkte beim Ändern nicht verrutschen.
+            val gap = 6.dp
             val click = if (onBeatClick != null) Modifier.clip(CircleShape).clickable { onBeatClick(i) } else Modifier
             Box(Modifier.padding(start = if (i == 0) 0.dp else gap).size(small * 1.4f + if (onBeatClick != null) 12.dp else 0.dp).then(click), contentAlignment = Alignment.Center) {
                 Box(
