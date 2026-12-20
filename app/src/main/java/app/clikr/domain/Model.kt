@@ -57,12 +57,11 @@ enum class Subdivision(val perBeat: Int) {
 
 /**
  * Standard-Betonung für eine Taktart: der erste Schlag betont; leicht betont sind
- * bei 6/8 die 3. und 5. Achtel, bei 5/4 die 4, bei 9/8 und 12/8 jede Dreiergruppe,
+ * bei 5/4 die 4, bei 6/8, 9/8 und 12/8 jede Dreiergruppe (6/8: die 4),
  * bei 5/8 und 7/8 die Gruppierungen 2+3 bzw. 2+2+3.
  */
 fun defaultAccents(sig: TimeSignature): List<Accent> {
     val medium: Set<Int> = when {
-        sig == TimeSignature(6, 8) -> setOf(2, 4)
         sig == TimeSignature(5, 4) -> setOf(3)
         sig.unit >= 8 && sig.beats > 3 && sig.beats % 3 == 0 -> (3 until sig.beats step 3).toSet()
         sig.unit >= 8 && sig.beats == 5 -> setOf(2)
