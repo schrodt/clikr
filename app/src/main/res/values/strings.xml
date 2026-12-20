@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texte zunächst nur auf Deutsch. Weitere Sprachen kommen als values-xx/strings.xml dazu. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">clikr</string>
+
+    <string name="tab_metronome">Metronom</string>
+    <string name="tab_songs">Songs</string>
+    <string name="tab_settings">Einstellungen</string>
+
+    <string name="start">Start</string>
+    <string name="stop">Stopp</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="done">Fertig</string>
+    <string name="delete">Löschen</string>
+    <string name="back">Zurück</string>
+    <string name="more_options">Weitere Optionen</string>
+    <string name="decrease">%1$s verringern</string>
+    <string name="increase">%1$s erhöhen</string>
+
+    <!-- Metronom -->
+    <string name="tempo">Tempo</string>
+    <string name="tempo_bpm">Tempo (BPM)</string>
+    <string name="tap">Tap</string>
+    <string name="hint_accents">Punkte antippen, um die Betonung zu ändern</string>
+    <string name="time_signature">Taktart</string>
+    <string name="custom_sig">Eigene:</string>
+    <string name="beats_per_bar">Schläge pro Takt</string>
+    <string name="note_value">Notenwert</string>
+    <string name="subdivision">Unterteilung</string>
+    <string name="subdivision_none">keine</string>
+    <string name="subdivision_two">Zweier</string>
+    <string name="subdivision_three">Triolen</string>
+    <string name="subdivision_four">Vierer</string>
+
+    <!-- Betonung -->
+    <string name="accents">Betonung (antippen zum Ändern)</string>
+    <string name="accent_strong">betont</string>
+    <string name="accent_medium">leicht betont</string>
+    <string name="accent_medium_short">leicht</string>
+    <string name="accent_normal">normal</string>
+    <string name="accent_mute">stumm</string>
+    <string name="beat_accent">Schlag %1$d: %2$s</string>
+
+    <!-- Klang -->
+    <string name="sound">Klang</string>
+    <string name="sound_click">Klick</string>
+    <string name="sound_click_hint">kurz, trocken</string>
+    <string name="sound_beep">Beep</string>
+    <string name="sound_beep_hint">elektronischer Ton</string>
+    <string name="listen_variants">Varianten anhören</string>
+    <string name="volume">Lautstärke</string>
+
+    <!-- Songs -->
+    <string name="new_song">Neuer Song</string>
+    <string name="new_song_name">Neuer Song</string>
+    <string name="default_part_name">Strophe</string>
+    <string name="songs_empty">Noch keine Songs. Lege mit „Neuer Song“ den ersten an.</string>
+    <string name="copy_of">%1$s (Kopie)</string>
+    <string name="duplicate">Duplizieren</string>
+    <string name="delete_song_title">Song löschen?</string>
+    <string name="delete_song_text">„%1$s“ wird endgültig gelöscht.</string>
+    <string name="approx_duration">ca. %1$s min</string>
+    <string name="count_in">Vorzähler: %1$s</string>
+    <string name="count_in_none">Kein Vorzähler</string>
+    <string name="count_in_label">Vorzähler</string>
+    <string name="arrangement">Ablauf</string>
+    <string name="arrangement_hint">Eintrag antippen: öfter wiederholen, verschieben oder entfernen</string>
+    <string name="add_to_arrangement">Teil zum Ablauf hinzufügen</string>
+    <string name="repeat_more">Wiederholen: ×%1$d</string>
+    <string name="repeat_less">Weniger: ×%1$d</string>
+    <string name="move_left">Nach vorn</string>
+    <string name="move_right">Nach hinten</string>
+    <string name="remove_from_arrangement">Aus dem Ablauf entfernen</string>
+    <string name="parts">Teile</string>
+    <string name="new_part">+ Neuer Teil</string>
+    <string name="part_n">Teil %1$d</string>
+    <string name="uses_in_arrangement">%1$d× im Ablauf</string>
+    <string name="edit_part">Teil bearbeiten</string>
+    <string name="edit_part_hint">%1$d× im Ablauf · Änderungen gelten überall</string>
+    <string name="delete_part">Teil löschen</string>
+    <string name="name">Name</string>
+    <string name="bars">Takte</string>
+    <string name="tempo_ramp">Tempo-Übergang</string>
+    <string name="tempo_ramp_hint">Tempo innerhalb des Teils gleichmäßig ändern</string>
+    <string name="target_tempo">Tempo am Ende</string>
+    <string name="play_song">Song abspielen</string>
+
+    <!-- Wiedergabe -->
+    <string name="section_x_of_y" tools:ignore="PluralsCandidate">Abschnitt %1$d von %2$d</string>
+    <string name="repetition_x_of_y" tools:ignore="PluralsCandidate">Wiederholung %1$d von %2$d</string>
+    <string name="bar">Takt</string>
+    <string name="up_next">Als Nächstes</string>
+    <string name="loop_section">Abschnitt wiederholen</string>
+    <string name="previous_section">Vorheriger Abschnitt</string>
+    <string name="next_section">Nächster Abschnitt</string>
+    <string name="from_start">Von vorn</string>
+
+    <!-- Einstellungen -->
+    <string name="playback">Wiedergabe</string>
+    <string name="keep_screen_on">Bildschirm während der Wiedergabe anlassen</string>
+    <string name="about">Über clikr</string>
+    <string name="language_value">Sprache: Deutsch</string>
+    <string name="version">Version %1$s</string>
+
+    <!-- Benachrichtigung -->
+    <string name="notification_channel">Wiedergabe</string>
+    <string name="notification_playing">clikr spielt</string>
+    <string name="action_stop">Stopp</string>
+
+    <plurals name="bars">
+        <item quantity="one">%d Takt</item>
+        <item quantity="other">%d Takte</item>
+    </plurals>
+    <plurals name="parts">
+        <item quantity="one">%d Teil</item>
+        <item quantity="other">%d Teile</item>
+    </plurals>
+    <plurals name="sections">
+        <item quantity="one">%d Abschnitt</item>
+        <item quantity="other">%d Abschnitte</item>
+    </plurals>
+</resources>
