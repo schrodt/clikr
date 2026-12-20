@@ -1,11 +1,13 @@
 # clikr
 
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-5FFF00?logo=githubsponsors&logoColor=white&labelColor=141414)](https://github.com/sponsors/schrodt)
+[![Lizenz: Apache 2.0](https://img.shields.io/badge/Lizenz-Apache%202.0-5FFF00?labelColor=141414)](LICENSE)
+
 Ein Metronom für Android, das ganze Songs kennt: schnell als einfaches Metronom, und für Songs mit
 Tempo- und Taktwechseln ein Song-Programmierer aus wiederverwendbaren Teilen (Intro, Strophe,
 Refrain, Bridge …), die in einem Ablauf beliebig oft aufeinander folgen.
 
-Dies ist das **Entwicklungs-Repository**. Veröffentlichte Versionen erscheinen in einem separaten
-Release-Repository (siehe [Veröffentlichen](#veröffentlichen)).
+**Download:** fertige Versionen unter [github.com/schrodt/clikr/releases](https://github.com/schrodt/clikr/releases).
 
 ## Funktionen (Stand MVP)
 
@@ -50,19 +52,59 @@ Voraussetzungen: JDK 17, Android SDK (Platform 35). Android Studio funktioniert 
 Die CI (`.github/workflows/ci.yml`) führt das bei jedem Push auf `main` und für Pull Requests aus
 und hängt die Debug-APK an den Lauf.
 
-## Veröffentlichen
+## Repositories
 
-Ein Tag `vX.Y.Z` startet `.github/workflows/release.yml`: Tests, signierte Release-APK und -AAB,
-dann ein GitHub-Release im **separaten Release-Repository**. Die Versionsnummer kommt aus dem Tag.
-
-Einmalig einzurichten (in diesem Repo unter *Settings → Secrets and variables → Actions*):
-
-| Name | Art | Inhalt |
+| | `schrodt/clikr-dev` (Entwicklung) | `schrodt/clikr` (öffentlich) |
 |---|---|---|
-| `RELEASE_REPO` | Variable | z. B. `schrodt/clikr` |
-| `RELEASE_REPO_TOKEN` | Secret | Fine-grained Token, nur für das Release-Repo, Recht „Contents: Read and write“ |
-| `CLIKR_KEYSTORE_BASE64` | Secret | Signatur-Keystore, `base64 -w0 clikr.jks` |
-| `CLIKR_KEYSTORE_PASSWORD`, `CLIKR_KEY_ALIAS`, `CLIKR_KEY_PASSWORD` | Secrets | Zugangsdaten zum Keystore |
+| Inhalt | alle Branches, laufende Arbeit | `main` mit dem Stand der letzten Version |
+| Workflows | CI, „Veröffentlichen“ | CI, „Release“ (APK bauen und anhängen) |
+| Secrets | `PUBLIC_REPO_TOKEN` | Signaturschlüssel (`CLIKR_KEYSTORE_…`) |
 
-Das Release-Repo braucht mindestens einen Commit (z. B. eine README), damit Tags angelegt werden
-können. Den Keystore sicher aufbewahren: ohne ihn lassen sich keine Updates mehr signieren.
+Pull Requests im öffentlichen Repository werden dort angenommen und vor der nächsten Version ins
+Entwicklungs-Repository geholt, sonst bricht „Veröffentlichen“ ab, statt sie zu überschreiben:
+
+```bash
+git remote add public https://github.com/schrodt/clikr.git   # einmalig
+git pull public main && git push origin main
+```
+
+## Neue Version veröffentlichen
+
+1. In `schrodt/clikr-dev`: *Releases → Draft a new release*, Tag eintippen (z. B. `v0.1.0`, Ziel `main`),
+   Release Notes einfügen, „Publish release“.
+2. `.github/workflows/publish.yml` schiebt den Commit des Tags als `main` nach `schrodt/clikr` und legt dort
+   das Release mit derselben Beschreibung an.
+3. In `schrodt/clikr` baut `.github/workflows/release.yml` die signierte APK mit dieser Versionsnummer und
+   hängt `clikr-0.1.0.apk` samt Prüfsumme und Installationshinweis an.
+
+Tags mit Bindestrich (`v0.2.0-beta.1`) werden als Vorabversion markiert. „Veröffentlichen“ lässt sich auch von
+Hand unter *Actions → Veröffentlichen → Run workflow* für einen vorhandenen Tag starten.
+
+### Einmalig einrichten
+
+**In `schrodt/clikr-dev`** (*Settings → Secrets and variables → Actions*): Secret `PUBLIC_REPO_TOKEN`. Dafür unter
+*Settings → Developer settings → Personal access tokens → Fine-grained tokens* ein Token anlegen: Resource owner
+`schrodt`, nur Repository `schrodt/clikr`, Berechtigungen **Contents: Read and write** und **Workflows: Read and
+write** (nötig, weil mit dem Code auch Workflow-Dateien übertragen werden).
+
+**In `schrodt/clikr`** (*Settings → Secrets and variables → Actions*):
+
+| Secret | Inhalt |
+|---|---|
+| `CLIKR_KEYSTORE_BASE64` | Signatur-Keystore, `base64 -w0 clikr.jks` |
+| `CLIKR_KEYSTORE_PASSWORD` | Passwort des Keystores |
+| `CLIKR_KEY_ALIAS` | Alias des Schlüssels |
+| `CLIKR_KEY_PASSWORD` | Passwort des Schlüssels (optional, sonst wie oben) |
+
+Ohne Keystore wird mit einem Wegwerf-Schlüssel signiert; spätere Updates lassen sich dann nicht darüber
+installieren. Den Keystore sicher aufbewahren: ohne ihn lassen sich keine Updates mehr signieren.
+
+## Unterstützen
+
+clikr ist kostenlos und ohne Werbung. Wer die Entwicklung unterstützen möchte:
+[github.com/sponsors/schrodt](https://github.com/sponsors/schrodt)
+
+## Lizenz
+
+clikr steht unter der [Apache License 2.0](LICENSE). Hinweise zur Urheberschaft stehen in [NOTICE](NOTICE).
+Die Lizenz erlaubt nicht, den Namen und das Logo „clikr“ als eigene Marke zu verwenden (Abschnitt 6 der Lizenz).
