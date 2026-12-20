@@ -143,7 +143,7 @@ fun SettingsScreen() {
 }
 
 private const val SPONSOR_URL = "https://github.com/sponsors/schrodt"
-private const val KOFI_URL = "https://ko-fi.com/schrodt"
+internal const val KOFI_URL = "https://ko-fi.com/schrodt"
 private const val SOURCE_URL = "https://github.com/schrodt/clikr"
 private const val LICENSE_URL = "https://github.com/schrodt/clikr/blob/main/LICENSE"
 
