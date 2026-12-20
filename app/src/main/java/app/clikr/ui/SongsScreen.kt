@@ -69,6 +69,7 @@ fun SongsScreen(onOpen: (Long) -> Unit) {
                 item { Text(stringResource(R.string.songs_empty), color = Brand.TextMuted) }
             }
             items(songs, key = { it.id }) { song -> SongCard(song) { onOpen(song.id) } }
+            item(key = "support_hint") { SupportHintCard() }
         }
         ExtendedFloatingActionButton(
             onClick = { scope.launch { onOpen(c.songs.create(newName, firstPart)) } },

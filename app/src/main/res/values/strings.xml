@@ -104,6 +104,11 @@
     <string name="sponsor_text">clikr ist kostenlos und ohne Werbung. Über GitHub Sponsors oder Ko-fi kannst du die Entwicklung unterstützen.</string>
     <string name="sponsor_github" translatable="false">GitHub Sponsors</string>
     <string name="sponsor_kofi" translatable="false">Ko-fi</string>
+    <string name="support_hint_title">Gefällt dir clikr?</string>
+    <string name="support_hint_text">clikr ist kostenlos und ohne Werbung. Wenn dir die App hilft, kannst du die Entwicklung unterstützen.</string>
+    <string name="support_hint_support">Unterstützen</string>
+    <string name="support_hint_later">Später erinnern</string>
+    <string name="support_hint_never">Nicht mehr anzeigen</string>
     <string name="license">Lizenz</string>
     <string name="license_value" translatable="false">Apache 2.0</string>
     <string name="source_code">Quellcode</string>
