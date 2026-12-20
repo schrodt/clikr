@@ -12,6 +12,22 @@
     <string name="ok">OK</string>
     <string name="cancel">Abbrechen</string>
     <string name="done">Fertig</string>
+    <string name="close">Schließen</string>
+    <string name="whats_new_title">Neu in clikr %1$s</string>
+    <string name="whats_new_ok">Los geht’s</string>
+    <string name="whats_new_settings">Neu in Version %1$s</string>
+    <!-- Versionshinweise: je Version ein Array, eingetragen in WhatsNew.notes. Kurz halten. -->
+    <string-array name="whats_new_0_4_0">
+        <item>Querformat: Alle Ansichten lassen sich jetzt auch quer nutzen, die Navigation sitzt dann links.</item>
+        <item>Tablets: Song-Liste und Editor nebeneinander, Ablauf und Teile auf einen Blick. Teile bearbeitest du in einem Panel daneben.</item>
+        <item>Metronom auf dem Tablet: Taktart, Betonung, Unterteilung und Klang direkt neben dem Tempo.</item>
+        <item>Song abspielen auf dem Tablet: der ganze Ablauf zum Antippen und Springen, dazu der nächste Takt.</item>
+        <item>Nach jedem Update zeigt clikr einmal kurz, was neu ist.</item>
+    </string-array>
+    <string name="select_song_hint">Wähle links einen Song aus oder lege einen neuen an.</string>
+    <string name="next_bar">Nächster Takt</string>
+    <string name="arrangement_jump">Ablauf · antippen zum Springen</string>
+    <string name="arrangement_hint_short">Ziehen: verschieben · ⋮ für mehr</string>
     <string name="delete">Löschen</string>
     <string name="back">Zurück</string>
     <string name="more_options">Weitere Optionen</string>

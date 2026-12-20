@@ -1,6 +1,8 @@
 package app.clikr.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -78,7 +80,8 @@ fun TimeSignatureDialog(initial: TimeSignature, onDismiss: () -> Unit, onConfirm
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.time_signature)) },
-        text = { TimeSignatureChips(sig, { sig = it }, Modifier.fillMaxWidth()) },
+        // Quer am Handy ist der Dialog höher als der Bildschirm: dann scrollen.
+        text = { TimeSignatureChips(sig, { sig = it }, Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) },
         confirmButton = { TextButton(onClick = { onConfirm(sig) }) { Text(stringResource(R.string.ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )

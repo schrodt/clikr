@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.clikr.domain.Accent
 
@@ -30,8 +31,12 @@ fun accentColor(accent: Accent): Color = when (accent) {
  * (vor jedem betonten Schlag) etwas mehr Abstand, damit 2+2+3 sichtbar wird.
  */
 @Composable
-fun BeatDots(accents: List<Accent>, current: Int?, modifier: Modifier = Modifier, onBeatClick: ((Int) -> Unit)? = null) {
-    val small = if (accents.size > 8) 16.dp else 22.dp
+fun BeatDots(
+    accents: List<Accent>, current: Int?, modifier: Modifier = Modifier, onBeatClick: ((Int) -> Unit)? = null,
+    dotSize: Dp = 22.dp,
+) {
+    // Viele Schläge: kleiner, damit die Reihe auf den Bildschirm passt.
+    val small = if (accents.size > 8) dotSize * 0.72f else dotSize
     Row(modifier, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         accents.forEachIndexed { i, accent ->
             val active = i == current

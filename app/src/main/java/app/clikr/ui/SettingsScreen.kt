@@ -2,6 +2,9 @@ package app.clikr.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Icon
@@ -57,8 +61,8 @@ fun SettingsScreen() {
     // Ohne Browser auf dem Gerät gibt es nichts zu öffnen; dann passiert einfach nichts.
     fun open(url: String) = runCatching { uriHandler.openUri(url) }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { Column(
+        Modifier.fillMaxHeight().widthIn(max = 720.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(stringResource(R.string.tab_settings), style = MaterialTheme.typography.headlineMedium)
@@ -133,13 +137,16 @@ fun SettingsScreen() {
             Column {
                 LinkRow(stringResource(R.string.license), stringResource(R.string.license_value)) { open(LICENSE_URL) }
                 LinkRow(stringResource(R.string.source_code), "github.com/schrodt/clikr") { open(SOURCE_URL) }
+                if (WhatsNew.notesFor(BuildConfig.VERSION_NAME) != null) {
+                    LinkRow(stringResource(R.string.whats_new_settings, WhatsNew.baseVersion(BuildConfig.VERSION_NAME)), "", external = false) { c.whatsNew.value = true }
+                }
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(R.string.language_value))
                     Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
-    }
+    } }
 }
 
 private const val SPONSOR_URL = "https://github.com/sponsors/schrodt"
@@ -148,13 +155,16 @@ private const val SOURCE_URL = "https://github.com/schrodt/clikr"
 private const val LICENSE_URL = "https://github.com/schrodt/clikr/blob/main/LICENSE"
 
 @Composable
-private fun LinkRow(label: String, value: String, onClick: () -> Unit) {
+private fun LinkRow(label: String, value: String, external: Boolean = true, onClick: () -> Unit) {
     Surface(onClick = onClick, color = Brand.Surface) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, modifier = Modifier.weight(1f))
             Text(value, color = Brand.TextMuted)
             Spacer(Modifier.width(8.dp))
-            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = Brand.TextMuted, modifier = Modifier.size(18.dp))
+            Icon(
+                if (external) Icons.AutoMirrored.Filled.OpenInNew else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null, tint = Brand.TextMuted, modifier = Modifier.size(18.dp),
+            )
         }
     }
 }
