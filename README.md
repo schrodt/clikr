@@ -1,110 +1,80 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/clikr-lockup-on-dark.svg">
+  <img src="docs/brand/clikr-lockup.svg" alt="clikr" height="48">
+</picture>
+
 # clikr
 
-[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-5FFF00?logo=githubsponsors&logoColor=white&labelColor=141414)](https://github.com/sponsors/schrodt)
+**Ein Metronom für Android, das ganze Songs kennt.**
+
+[![Neueste Version](https://img.shields.io/github/v/release/schrodt/clikr?include_prereleases&label=Version&color=5FFF00&labelColor=141414)](https://github.com/schrodt/clikr/releases/latest)
 [![Lizenz: Apache 2.0](https://img.shields.io/badge/Lizenz-Apache%202.0-5FFF00?labelColor=141414)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-5FFF00?logo=githubsponsors&logoColor=white&labelColor=141414)](https://github.com/sponsors/schrodt)
 
-Ein Metronom für Android, das ganze Songs kennt: schnell als einfaches Metronom, und für Songs mit
-Tempo- und Taktwechseln ein Song-Programmierer aus wiederverwendbaren Teilen (Intro, Strophe,
-Refrain, Bridge …), die in einem Ablauf beliebig oft aufeinander folgen.
+clikr ist ein schnelles, einfaches Metronom zum Üben. Für Stücke mit Tempo- und Taktwechseln programmierst du
+den ganzen Song: Intro, Strophe, Refrain, Bridge … Jeder Teil bekommt Takte, Taktart und Tempo, und clikr spielt
+den Ablauf Takt für Takt durch. Du zählst nicht mehr mit, du spielst.
 
-**Download:** fertige Versionen unter [github.com/schrodt/clikr/releases](https://github.com/schrodt/clikr/releases).
+## Funktionen
 
-## Funktionen (Stand MVP)
+- **Metronom:** 20–300 BPM, Tap-Tempo, beliebige Taktart (4/4, 6/8, 7/8, 5/4 …), Unterteilung in Zweier,
+  Triolen oder Vierer, Betonung je Schlag per Antippen: betont, leicht betont, normal oder stumm
+- **Songs aus Teilen:** Jeder Teil hat eigene Takte, Taktart, Tempo, Betonung und Unterteilung, auf Wunsch mit
+  allmählichem Tempo-Übergang (accelerando, ritardando)
+- **Ablauf wie im echten Song:** Teile beliebig oft aneinanderreihen, z. B. Strophe · Refrain · Strophe ·
+  Refrain · Bridge · Refrain ×2. Änderst du einen Teil, gilt das überall im Song.
+- **Vorzähler** vor dem Song, Länge in Takten frei wählbar
+- **Wiedergabe:** aktueller Teil, Takt x von y, was als Nächstes kommt, zum vorigen oder nächsten Teil springen,
+  einen Teil in Schleife üben
+- **Klänge:** „Klick“ und „Beep“, jeweils mit eigenem Klang für betonte, leicht betonte und normale Schläge
+- **Genaues Timing:** Die Klicks werden sample-genau berechnet statt per Timer ausgelöst, so läuft auch bei
+  Tempo- und Taktwechseln nichts aus dem Takt
+- **Läuft im Hintergrund** weiter, auch bei gesperrtem Bildschirm; Stopp direkt in der Benachrichtigung
+- **Gemacht für die Bühne:** dunkles Design, große Ziffern und Tasten
+- **Privat:** keine Anmeldung, keine Werbung, kein Tracking. clikr braucht nicht einmal Internetzugriff;
+  deine Songs bleiben auf dem Handy.
 
-- **Metronom**: 20–300 BPM, Tap-Tempo, frei wählbare Taktart, Unterteilung (Zweier, Triolen, Vierer),
-  Betonung je Schlag (betont · leicht betont · normal · stumm)
-- **Songs**: Teile mit Takten, Taktart, Tempo, Betonung, Unterteilung und optionalem Tempo-Übergang;
-  Ablauf aus Teilen mit Wiederholungen (A-B-A), Vorzähler
-- **Wiedergabe**: aktueller Abschnitt, Takt x von y, was als Nächstes kommt, Springen, Abschnitt loopen
-- **Klänge**: „Klick“ und „Beep“, je in den Stufen betont, leicht betont, normal (plus leise Unterteilung)
-- Läuft bei gesperrtem Bildschirm weiter (Vordergrund-Dienst mit Stopp in der Benachrichtigung)
-- Kostenlos, ohne Werbung; Oberfläche zunächst auf Deutsch
+## Installieren
 
-Konzept und Entscheidungen: [docs/KONZEPT.md](docs/KONZEPT.md)
+1. Unter [Releases](https://github.com/schrodt/clikr/releases/latest) die Datei `clikr-<version>.apk` auf dem
+   Handy herunterladen.
+2. Öffnen und die Installation erlauben. Android fragt dabei, ob der Browser oder Dateimanager Apps installieren
+   darf.
+3. clikr starten. Ein Beispielsong zeigt, wie Teile und Ablauf zusammenspielen.
 
-## Aufbau
+Voraussetzung ist Android 8.0 oder neuer.
 
-| Paket | Inhalt |
-|---|---|
-| `app.clikr.domain` | Modell (Song, Teil, Ablauf, Taktart, Betonung), Sequencer, Tap-Tempo – reines Kotlin |
-| `app.clikr.audio` | Klangsynthese, sample-genauer Renderer, AudioTrack-Engine, Player, Wiedergabe-Dienst |
-| `app.clikr.data` | Room-Datenbank (Songs als JSON), Einstellungen |
-| `app.clikr.ui` | Jetpack Compose: Metronom, Songs, Song-Editor, Wiedergabe, Einstellungen |
+**Updates:** Die neue APK einfach über die alte installieren, deine Songs und Einstellungen bleiben erhalten.
 
-**Timing:** Klicks werden nicht per Timer ausgelöst. Der Sequencer berechnet für jeden Klick seine
-Zeit, der `ClickRenderer` mischt das Sample an genau dieser Stelle in den Audiopuffer. Dadurch gibt es
-keine Drift, auch nicht bei Tempo- und Taktwechseln. Die Anzeige folgt der tatsächlichen
-Abspielposition des AudioTracks.
+**Download prüfen (optional):** Zu jedem Release gibt es eine Datei `SHA256SUMS.txt`. Nach dem Download im selben Ordner:
+`sha256sum -c SHA256SUMS.txt`
 
-**Tempo:** BPM zählt immer Viertelnoten (♩ = BPM). Ein Schlag ist so lang wie der Notenwert der
-Taktart, in 7/8 also eine Achtel.
+## So funktionieren Songs
 
-## Entwickeln
+1. Unter **Songs** einen neuen Song anlegen.
+2. **Teile** anlegen, z. B. „Strophe: 8 Takte, 4/4, 96 BPM“ und „Refrain: 8 Takte, 6/8, 120 BPM“.
+3. Im **Ablauf** die Teile in der gewünschten Reihenfolge hinzufügen und bei Bedarf wiederholen.
+4. **Song abspielen** tippen: clikr zählt vor und folgt dem Ablauf bis zum Ende.
 
-Voraussetzungen: JDK 17, Android SDK (Platform 35). Android Studio funktioniert direkt.
+Songs werden automatisch gespeichert.
 
-```bash
-./gradlew testDebugUnitTest   # Unit-Tests (Sequencer, Renderer, Klänge, JSON)
-./gradlew lintDebug
-./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
-```
+**Gut zu wissen:** Das Tempo zählt immer Viertelnoten. In einem 6/8- oder 7/8-Takt ist ein Schlag eine Achtel;
+bei 120 BPM klickt es dort also doppelt so schnell wie in 4/4 bei 120 BPM.
 
-Die CI (`.github/workflows/ci.yml`) führt das bei jedem Push auf `main` und für Pull Requests aus
-und hängt die Debug-APK an den Lauf.
+## Mitmachen
 
-## Repositories
+Fehler und Ideen gerne als [Issue](https://github.com/schrodt/clikr/issues), Verbesserungen gerne als Pull
+Request. Entwickelt wird in einem privaten Repository; angenommene Pull Requests erscheinen hier mit der nächsten
+Version. Wie die App gebaut und getestet wird, steht unter [Entwicklung](docs/development.md).
 
-| | `schrodt/clikr-dev` (Entwicklung) | `schrodt/clikr` (öffentlich) |
-|---|---|---|
-| Inhalt | alle Branches, laufende Arbeit | `main` mit dem Stand der letzten Version |
-| Workflows | CI, „Veröffentlichen“ | CI, „Release“ (APK bauen und anhängen) |
-| Secrets | `PUBLIC_REPO_TOKEN` | Signaturschlüssel (`CLIKR_KEYSTORE_…`) |
-
-Pull Requests im öffentlichen Repository werden dort angenommen und vor der nächsten Version ins
-Entwicklungs-Repository geholt, sonst bricht „Veröffentlichen“ ab, statt sie zu überschreiben:
-
-```bash
-git remote add public https://github.com/schrodt/clikr.git   # einmalig
-git pull public main && git push origin main
-```
-
-## Neue Version veröffentlichen
-
-1. In `schrodt/clikr-dev`: *Releases → Draft a new release*, Tag eintippen (z. B. `v0.1.0`, Ziel `main`),
-   Release Notes einfügen, „Publish release“.
-2. `.github/workflows/publish.yml` schiebt den Commit des Tags als `main` nach `schrodt/clikr` und legt dort
-   das Release mit derselben Beschreibung an.
-3. In `schrodt/clikr` baut `.github/workflows/release.yml` die signierte APK mit dieser Versionsnummer und
-   hängt `clikr-0.1.0.apk` samt Prüfsumme und Installationshinweis an.
-
-Tags mit Bindestrich (`v0.2.0-beta.1`) werden als Vorabversion markiert. „Veröffentlichen“ lässt sich auch von
-Hand unter *Actions → Veröffentlichen → Run workflow* für einen vorhandenen Tag starten.
-
-### Einmalig einrichten
-
-**In `schrodt/clikr-dev`** (*Settings → Secrets and variables → Actions*): Secret `PUBLIC_REPO_TOKEN`. Dafür unter
-*Settings → Developer settings → Personal access tokens → Fine-grained tokens* ein Token anlegen: Resource owner
-`schrodt`, nur Repository `schrodt/clikr`, Berechtigungen **Contents: Read and write** und **Workflows: Read and
-write** (nötig, weil mit dem Code auch Workflow-Dateien übertragen werden).
-
-**In `schrodt/clikr`** (*Settings → Secrets and variables → Actions*):
-
-| Secret | Inhalt |
-|---|---|
-| `CLIKR_KEYSTORE_BASE64` | Signatur-Keystore, `base64 -w0 clikr.jks` |
-| `CLIKR_KEYSTORE_PASSWORD` | Passwort des Keystores |
-| `CLIKR_KEY_ALIAS` | Alias des Schlüssels |
-| `CLIKR_KEY_PASSWORD` | Passwort des Schlüssels (optional, sonst wie oben) |
-
-Ohne Keystore wird mit einem Wegwerf-Schlüssel signiert; spätere Updates lassen sich dann nicht darüber
-installieren. Den Keystore sicher aufbewahren: ohne ihn lassen sich keine Updates mehr signieren.
+Die App gibt es bisher auf Deutsch; weitere Sprachen sind geplant.
 
 ## Unterstützen
 
-clikr ist kostenlos und ohne Werbung. Wer die Entwicklung unterstützen möchte:
-[github.com/sponsors/schrodt](https://github.com/sponsors/schrodt)
+clikr ist kostenlos und ohne Werbung. Wenn dir die App gefällt, kannst du die Entwicklung über
+[GitHub Sponsors](https://github.com/sponsors/schrodt) unterstützen.
 
 ## Lizenz
 
-clikr steht unter der [Apache License 2.0](LICENSE). Hinweise zur Urheberschaft stehen in [NOTICE](NOTICE).
-Die Lizenz erlaubt nicht, den Namen und das Logo „clikr“ als eigene Marke zu verwenden (Abschnitt 6 der Lizenz).
+clikr steht unter der [Apache License 2.0](LICENSE). Hinweise zum Urheber stehen in [NOTICE](NOTICE).
+Die Lizenz erlaubt nicht, Name und Logo „clikr“ als eigene Marke zu verwenden (Abschnitt 6 der Lizenz).
