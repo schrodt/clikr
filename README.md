@@ -30,6 +30,8 @@ den Ablauf Takt für Takt durch. Du zählst nicht mehr mit, du spielst.
 - **Vorzähler** vor dem Song, Länge in Takten frei wählbar
 - **Wiedergabe:** aktueller Teil, Takt x von y, was als Nächstes kommt, zum vorigen oder nächsten Teil springen,
   einen Teil in Schleife üben
+- **Hoch- und Querformat, Handy und Tablet:** Quer sitzt die Navigation links; auf dem Tablet stehen Song-Liste,
+  Ablauf und Teile nebeneinander, beim Abspielen ist der ganze Ablauf zu sehen
 - **Klänge:** „Klick“ und „Beep“, jeweils mit eigenem Klang für betonte, leicht betonte und normale Schläge
 - **Genaues Timing:** Die Klicks werden sample-genau berechnet statt per Timer ausgelöst, so läuft auch bei
   Tempo- und Taktwechseln nichts aus dem Takt

@@ -1,6 +1,11 @@
 package app.clikr.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,15 +54,17 @@ fun Song.colorOf(partId: String?): Color {
 }
 
 @Composable
-fun SongsScreen(onOpen: (Long) -> Unit) {
+fun SongsScreen(onOpen: (Long) -> Unit, modifier: Modifier = Modifier, selected: Long? = null) {
     val c = LocalContainer.current
     val songs by remember { c.songs.observeAll() }.collectAsStateWithLifecycle(emptyList())
     val scope = rememberCoroutineScope()
     val newName = stringResource(R.string.new_song_name)
     val firstPart = stringResource(R.string.default_part_name)
 
-    Box(Modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         LazyColumn(
+            // Auf breiten Bildschirmen nicht über die ganze Breite ziehen.
+            Modifier.align(Alignment.TopCenter).widthIn(max = 720.dp).fillMaxHeight(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -68,7 +75,7 @@ fun SongsScreen(onOpen: (Long) -> Unit) {
             if (songs.isEmpty()) {
                 item { Text(stringResource(R.string.songs_empty), color = Brand.TextMuted) }
             }
-            items(songs, key = { it.id }) { song -> SongCard(song) { onOpen(song.id) } }
+            items(songs, key = { it.id }) { song -> SongCard(song, selected = song.id == selected) { onOpen(song.id) } }
             item(key = "support_hint") { SupportHintCard() }
         }
         ExtendedFloatingActionButton(
@@ -83,7 +90,7 @@ fun SongsScreen(onOpen: (Long) -> Unit) {
 }
 
 @Composable
-private fun SongCard(song: Song, onClick: () -> Unit) {
+private fun SongCard(song: Song, selected: Boolean = false, onClick: () -> Unit) {
     val plan = remember(song) { SongPlan(song) }
     val bpms = song.validArrangement().flatMap { (_, p) -> listOfNotNull(p.bpm, p.targetBpm) }
     val bpmText = when {
@@ -91,7 +98,12 @@ private fun SongCard(song: Song, onClick: () -> Unit) {
         bpms.min() == bpms.max() -> "${bpms.min()} BPM"
         else -> "${bpms.min()}–${bpms.max()} BPM"
     }
-    Surface(onClick = onClick, shape = RoundedCornerShape(16.dp), color = Brand.Surface, modifier = Modifier.fillMaxWidth()) {
+    Surface(
+        onClick = onClick, shape = RoundedCornerShape(16.dp),
+        color = if (selected) Brand.SurfaceHigh else Brand.Surface,
+        border = if (selected) BorderStroke(1.5.dp, Brand.Green) else null,
+        modifier = Modifier.fillMaxWidth().semantics { this.selected = selected },
+    ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(song.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1)

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
@@ -64,8 +65,25 @@ fun PartEditorSheet(part: Part, uses: Int, onChange: (Part) -> Unit, onDelete: (
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Brand.Surface,
     ) {
+        PartEditorContent(part, uses, onChange, onDelete, onDismiss, Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp))
+    }
+}
+
+/** Auf breiten Bildschirmen: derselbe Editor als Panel neben dem Ablauf. */
+@Composable
+fun PartEditorPanel(part: Part, uses: Int, onChange: (Part) -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(shape = RoundedCornerShape(20.dp), color = Brand.Surface, modifier = modifier) {
+        PartEditorContent(part, uses, onChange, onDelete, onDismiss, Modifier.padding(20.dp), showClose = true)
+    }
+}
+
+@Composable
+private fun PartEditorContent(
+    part: Part, uses: Int, onChange: (Part) -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit,
+    modifier: Modifier, showClose: Boolean = false,
+) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
+            Modifier.verticalScroll(rememberScrollState()).then(modifier),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -74,6 +92,7 @@ fun PartEditorSheet(part: Part, uses: Int, onChange: (Part) -> Unit, onDelete: (
                     Text(stringResource(R.string.edit_part_hint, uses), color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
                 }
                 IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, stringResource(R.string.delete_part)) }
+                if (showClose) IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(R.string.close)) }
             }
 
             OutlinedTextField(
@@ -131,7 +150,6 @@ fun PartEditorSheet(part: Part, uses: Int, onChange: (Part) -> Unit, onDelete: (
                 colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.Ink),
             ) { Text(stringResource(R.string.done), fontWeight = FontWeight.SemiBold) }
         }
-    }
 }
 
 @Composable

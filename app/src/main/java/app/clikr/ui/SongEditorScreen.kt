@@ -5,12 +5,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -84,7 +86,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun SongEditorScreen(songId: Long, onBack: () -> Unit, onPlay: (Long) -> Unit) {
+/**
+ * Song-Editor. [embedded]: als rechte Spalte neben der Song-Liste (Tablet quer), ohne Zurück-Pfeil.
+ * Ab 720 dp Breite stehen Ablauf und Teile nebeneinander, „Teil bearbeiten“ öffnet als Panel daneben.
+ */
+fun SongEditorScreen(songId: Long, onBack: () -> Unit, onPlay: (Long) -> Unit, embedded: Boolean = false) {
     val c = LocalContainer.current
     var song by remember { mutableStateOf<Song?>(null) }
     var editingPart by remember { mutableStateOf<String?>(null) }
@@ -123,23 +129,31 @@ fun SongEditorScreen(songId: Long, onBack: () -> Unit, onPlay: (Long) -> Unit) {
         editingPart = part.id
     }
 
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val twoColumns = maxWidth >= 720.dp
+    // Quer am Handy ist wenig Höhe: „Abspielen“ wandert nach oben in die Titelzeile.
+    val lowHeight = maxHeight < 480.dp
+    val canPlay = s.validArrangement().isNotEmpty()
+    fun play() { scope.launch { c.songs.save(s); onPlay(s.id) } }
+
     Scaffold(
         topBar = {
             EditorTopBar(
                 name = s.name,
                 onName = { n -> update { it.copy(name = n) } },
-                onBack = onBack,
+                onBack = if (embedded) null else onBack,
                 onDuplicate = { scope.launch { c.songs.save(s); c.songs.duplicate(s, copyName); onBack() } },
                 onDelete = { confirmDelete = true },
+                onPlay = if (lowHeight && canPlay) ({ play() }) else null,
             )
         },
         bottomBar = {
-            Row(
+            if (!lowHeight) Row(
                 Modifier.fillMaxWidth().background(Brand.Surface.copy(alpha = 0.6f)).padding(horizontal = 20.dp, vertical = 12.dp),
             ) {
                 Button(
-                    onClick = { scope.launch { c.songs.save(s); onPlay(s.id) } },
-                    enabled = s.validArrangement().isNotEmpty(),
+                    onClick = { play() },
+                    enabled = canPlay,
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.Ink),
@@ -151,6 +165,56 @@ fun SongEditorScreen(songId: Long, onBack: () -> Unit, onPlay: (Long) -> Unit) {
             }
         },
     ) { padding ->
+        if (twoColumns) {
+            Column(Modifier.padding(padding).padding(horizontal = 20.dp)) {
+                Summary(s, compact = lowHeight) { n -> update { it.copy(countInBars = n) } }
+                Spacer(Modifier.height(if (lowHeight) 4.dp else 12.dp))
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    LazyColumn(
+                        Modifier.weight(1.2f).fillMaxHeight(),
+                        contentPadding = PaddingValues(bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        item { ColumnHeader(stringResource(R.string.tab_arrangement, s.arrangement.size), stringResource(R.string.arrangement_hint_short)) }
+                        if (s.arrangement.isEmpty()) item {
+                            Text(stringResource(R.string.arrangement_empty), color = Brand.TextMuted, modifier = Modifier.padding(vertical = 12.dp))
+                        }
+                        item {
+                            ArrangementList(
+                                song = s, update = ::update, onEdit = { editingPart = it }, onMenu = { menuFor = it },
+                                highlightPart = editingPart,
+                            )
+                        }
+                        item {
+                            DashedButton("+ " + stringResource(R.string.add_to_arrangement)) {
+                                if (s.parts.isEmpty()) newPart(true) else adding = true
+                            }
+                        }
+                    }
+                    val editing = editingPart?.let { s.part(it) }
+                    if (editing != null) {
+                        PartEditorPanel(
+                            part = editing,
+                            uses = s.usesOf(editing.id),
+                            onChange = { p -> update { it.withPart(p) } },
+                            onDelete = { update { it.withoutPart(editing.id) }; editingPart = null },
+                            onDismiss = { editingPart = null },
+                            modifier = Modifier.weight(1f).fillMaxHeight().padding(bottom = 16.dp),
+                        )
+                    } else {
+                        LazyColumn(
+                            Modifier.weight(1f).fillMaxHeight(),
+                            contentPadding = PaddingValues(bottom = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            item { ColumnHeader(stringResource(R.string.tab_parts, s.parts.size), null) }
+                            items(s.parts, key = { it.id }) { part -> PartRow(s, part) { editingPart = part.id } }
+                            item { DashedButton(stringResource(R.string.new_part)) { newPart(false) } }
+                        }
+                    }
+                }
+            }
+        } else {
         LazyColumn(
             Modifier.padding(padding),
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
@@ -181,9 +245,10 @@ fun SongEditorScreen(songId: Long, onBack: () -> Unit, onPlay: (Long) -> Unit) {
                 }
             }
         }
+        }
     }
 
-    editingPart?.let { id ->
+    if (!twoColumns) editingPart?.let { id ->
         val part = s.part(id)
         if (part == null) editingPart = null else PartEditorSheet(
             part = part,
@@ -229,13 +294,20 @@ fun SongEditorScreen(songId: Long, onBack: () -> Unit, onPlay: (Long) -> Unit) {
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+    }
 }
 
 @Composable
-private fun EditorTopBar(name: String, onName: (String) -> Unit, onBack: () -> Unit, onDuplicate: () -> Unit, onDelete: () -> Unit) {
+private fun EditorTopBar(
+    name: String, onName: (String) -> Unit, onBack: (() -> Unit)?, onDuplicate: () -> Unit, onDelete: () -> Unit,
+    onPlay: (() -> Unit)? = null,
+) {
     var menu by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+    Row(
+        Modifier.fillMaxWidth().padding(start = if (onBack == null) 20.dp else 4.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
         BasicTextField(
             value = name,
             onValueChange = onName,
@@ -244,6 +316,16 @@ private fun EditorTopBar(name: String, onName: (String) -> Unit, onBack: () -> U
             cursorBrush = SolidColor(Brand.Green),
             modifier = Modifier.weight(1f),
         )
+        if (onPlay != null) {
+            Button(
+                onClick = onPlay, shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.Ink),
+            ) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.play_song), fontWeight = FontWeight.SemiBold)
+            }
+        }
         Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more_options)) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -255,9 +337,10 @@ private fun EditorTopBar(name: String, onName: (String) -> Unit, onBack: () -> U
 }
 
 @Composable
-private fun Summary(song: Song, onCountIn: (Int) -> Unit) {
+private fun Summary(song: Song, compact: Boolean = false, onCountIn: (Int) -> Unit) {
     val plan = remember(song) { SongPlan(song) }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // compact: quer am Handy, damit vom Ablauf möglichst viel zu sehen ist.
+    Column(verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 pluralStringResource(R.plurals.bars, song.totalBars(), song.totalBars()) + " · " +
@@ -266,7 +349,10 @@ private fun Summary(song: Song, onCountIn: (Int) -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            OutlinedButton(onClick = { onCountIn((song.countInBars + 1) % 3) }, border = BorderStroke(1.dp, Brand.Outline)) {
+            OutlinedButton(
+                onClick = { onCountIn((song.countInBars + 1) % 3) }, border = BorderStroke(1.dp, Brand.Outline),
+                modifier = if (compact) Modifier.height(36.dp) else Modifier,
+            ) {
                 Text(
                     if (song.countInBars == 0) stringResource(R.string.count_in_none)
                     else stringResource(R.string.count_in, pluralStringResource(R.plurals.bars, song.countInBars, song.countInBars)),
@@ -274,11 +360,20 @@ private fun Summary(song: Song, onCountIn: (Int) -> Unit) {
                 )
             }
         }
-        ArrangementBar(song, Modifier.fillMaxWidth().height(12.dp))
+        ArrangementBar(song, Modifier.fillMaxWidth().height(if (compact) 8.dp else 12.dp))
     }
 }
 
 private enum class EditorTab { Arrangement, Parts }
+
+/** Überschrift einer Spalte, wenn Ablauf und Teile nebeneinander stehen. */
+@Composable
+private fun ColumnHeader(title: String, hint: String?) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        if (hint != null) Text(hint, color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
+    }
+}
 
 /** Umschalter zwischen Ablauf und Teilen, mit der Anzahl der Einträge. */
 @Composable
@@ -309,7 +404,10 @@ private fun EditorTabs(tab: EditorTab, song: Song, modifier: Modifier = Modifier
 
 /** Ablauf als Liste; Einträge lassen sich gedrückt halten und verschieben. */
 @Composable
-private fun ArrangementList(song: Song, update: ((Song) -> Song) -> Unit, onEdit: (String) -> Unit, onMenu: (String) -> Unit) {
+private fun ArrangementList(
+    song: Song, update: ((Song) -> Song) -> Unit, onEdit: (String) -> Unit, onMenu: (String) -> Unit,
+    highlightPart: String? = null,
+) {
     val reorder = rememberReorderState(song.arrangement.map { it.id }) { from, to ->
         update { it.withArrangementMoved(from, to) }
     }
@@ -321,6 +419,7 @@ private fun ArrangementList(song: Song, update: ((Song) -> Song) -> Unit, onEdit
                 ArrangementRow(
                     song, index, item, part,
                     dragging = reorder.dragging == item.id,
+                    selected = part.id == highlightPart,
                     onClick = { onEdit(part.id) },
                     onMenu = { onMenu(item.id) },
                     modifier = Modifier.reorderable(reorder, item.id),
@@ -333,12 +432,12 @@ private fun ArrangementList(song: Song, update: ((Song) -> Song) -> Unit, onEdit
 @Composable
 private fun ArrangementRow(
     song: Song, index: Int, item: ArrangementItem, part: Part,
-    dragging: Boolean, onClick: () -> Unit, onMenu: () -> Unit, modifier: Modifier,
+    dragging: Boolean, onClick: () -> Unit, onMenu: () -> Unit, modifier: Modifier, selected: Boolean = false,
 ) {
     Surface(
         onClick = onClick, shape = RoundedCornerShape(14.dp),
-        color = if (dragging) Brand.SurfaceHighest else Brand.Surface,
-        border = if (dragging) BorderStroke(1.5.dp, Brand.Green) else null,
+        color = if (dragging) Brand.SurfaceHighest else if (selected) Brand.SurfaceHigh else Brand.Surface,
+        border = if (dragging || selected) BorderStroke(1.5.dp, Brand.Green) else null,
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
@@ -444,7 +543,7 @@ private fun EntryMenuSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Brand.Surface,
     ) {
-        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             Row(Modifier.padding(horizontal = 8.dp).padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(12.dp).clip(CircleShape).background(song.colorOf(part.id)))
                 Spacer(Modifier.width(12.dp))

@@ -18,6 +18,8 @@ data class Settings(
     val volume: Float = 0.8f,
     val keepScreenOn: Boolean = true,
     val exampleCreated: Boolean = false,
+    /** Version, deren Hinweise zuletzt gezeigt wurden (oder in der die App neu installiert wurde). */
+    val lastSeenVersion: String? = null,
 )
 
 /** Einstellungen und das zuletzt benutzte Metronom, gespeichert in SharedPreferences. */
@@ -35,6 +37,7 @@ class SettingsStore(context: Context) {
             .putFloat("volume", s.volume)
             .putBoolean("keepScreenOn", s.keepScreenOn)
             .putBoolean("exampleCreated", s.exampleCreated)
+            .putString("lastSeenVersion", s.lastSeenVersion)
             .apply()
     }
 
@@ -43,6 +46,7 @@ class SettingsStore(context: Context) {
         volume = prefs.getFloat("volume", 0.8f),
         keepScreenOn = prefs.getBoolean("keepScreenOn", true),
         exampleCreated = prefs.getBoolean("exampleCreated", false),
+        lastSeenVersion = prefs.getString("lastSeenVersion", null),
     )
 
     fun readMetronome(): MetronomeConfig {

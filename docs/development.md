@@ -57,6 +57,9 @@ git pull public main && git push origin main
 
 ## Neue Version veröffentlichen
 
+0. Versionshinweise für die App: in `app/src/main/res/values/strings.xml` ein Array `whats_new_X_Y_Z` mit ein paar
+   kurzen Punkten anlegen und in `WhatsNew.notes` (`ui/WhatsNew.kt`) eintragen. Nach dem Update erscheinen sie
+   einmal beim ersten Start, nach einer Neuinstallation nicht. Ohne Eintrag erscheint nichts.
 1. In `schrodt/clikr-dev`: *Releases → Draft a new release*, Tag eintippen (z. B. `v0.1.0`, Ziel `main`),
    Release Notes einfügen, „Publish release“.
 2. `.github/workflows/publish.yml` schiebt den Commit des Tags als `main` nach `schrodt/clikr` und legt dort
