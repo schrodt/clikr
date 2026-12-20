@@ -11,7 +11,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      # Klonen per git statt actions/checkout: das Repository nutzt SHA-256-Objekte,
+      # und git clone erkennt das Format selbst (wie bei tikr).
+      - name: Code holen
+        env:
+          TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+        run: |
+          git clone --depth 1 "${SERVER/:\/\//://x-access-token:${TOKEN}@}/${{ github.repository }}.git" src
+          git -C src fetch --depth 1 origin "${{ github.sha }}" && git -C src checkout --quiet "${{ github.sha }}"
+          shopt -s dotglob && mv src/* . && rmdir src
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
