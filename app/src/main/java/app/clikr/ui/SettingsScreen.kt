@@ -3,6 +3,7 @@ package app.clikr.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -20,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -108,19 +110,23 @@ fun SettingsScreen() {
 
         SectionLabel(stringResource(R.string.about))
         Surface(
-            onClick = { open(SPONSOR_URL) },
             shape = RoundedCornerShape(14.dp),
             color = Brand.Ink,
             border = BorderStroke(1.dp, Brand.GreenMedium),
         ) {
-            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Favorite, contentDescription = null, tint = Brand.Green)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.sponsor_title), fontWeight = FontWeight.SemiBold)
-                    Text(stringResource(R.string.sponsor_text), color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Favorite, contentDescription = null, tint = Brand.Green)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.sponsor_title), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.sponsor_text), color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = Brand.TextMuted)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SupportButton(stringResource(R.string.sponsor_github), Modifier.weight(1f)) { open(SPONSOR_URL) }
+                    SupportButton(stringResource(R.string.sponsor_kofi), Modifier.weight(1f)) { open(KOFI_URL) }
+                }
             }
         }
         Surface(shape = RoundedCornerShape(14.dp), color = Brand.Surface) {
@@ -137,6 +143,7 @@ fun SettingsScreen() {
 }
 
 private const val SPONSOR_URL = "https://github.com/sponsors/schrodt"
+private const val KOFI_URL = "https://ko-fi.com/schrodt"
 private const val SOURCE_URL = "https://github.com/schrodt/clikr"
 private const val LICENSE_URL = "https://github.com/schrodt/clikr/blob/main/LICENSE"
 
@@ -180,4 +187,20 @@ private fun PreviewButton(label: String, container: Color, content: Color, modif
         onClick = onClick, modifier = modifier.height(48.dp), shape = RoundedCornerShape(10.dp),
         colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
     ) { Text(label, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+}
+
+@Composable
+private fun SupportButton(label: String, modifier: Modifier, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, Brand.GreenMedium),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Brand.Green),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+    ) {
+        Text(label, maxLines = 1)
+        Spacer(Modifier.width(6.dp))
+        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+    }
 }

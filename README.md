@@ -10,6 +10,7 @@
 [![Neueste Version](https://img.shields.io/github/v/release/schrodt/clikr?include_prereleases&label=Version&color=5FFF00&labelColor=141414)](https://github.com/schrodt/clikr/releases/latest)
 [![Lizenz: Apache 2.0](https://img.shields.io/badge/Lizenz-Apache%202.0-5FFF00?labelColor=141414)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-5FFF00?logo=githubsponsors&logoColor=white&labelColor=141414)](https://github.com/sponsors/schrodt)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-%E2%98%95-5FFF00?logo=kofi&logoColor=white&labelColor=141414)](https://ko-fi.com/schrodt)
 
 clikr ist ein schnelles, einfaches Metronom zum Üben. Für Stücke mit Tempo- und Taktwechseln programmierst du
 den ganzen Song: Intro, Strophe, Refrain, Bridge … Jeder Teil bekommt Takte, Taktart und Tempo, und clikr spielt
@@ -72,7 +73,7 @@ Die App gibt es bisher auf Deutsch; weitere Sprachen sind geplant.
 ## Unterstützen
 
 clikr ist kostenlos und ohne Werbung. Wenn dir die App gefällt, kannst du die Entwicklung über
-[GitHub Sponsors](https://github.com/sponsors/schrodt) unterstützen.
+[GitHub Sponsors](https://github.com/sponsors/schrodt) oder [Ko-fi](https://ko-fi.com/schrodt) unterstützen.
 
 ## Lizenz
 

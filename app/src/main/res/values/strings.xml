@@ -101,7 +101,9 @@
     <string name="keep_screen_on">Bildschirm während der Wiedergabe anlassen</string>
     <string name="about">Über clikr</string>
     <string name="sponsor_title">clikr unterstützen</string>
-    <string name="sponsor_text">clikr ist kostenlos und ohne Werbung. Über GitHub Sponsors kannst du die Entwicklung unterstützen.</string>
+    <string name="sponsor_text">clikr ist kostenlos und ohne Werbung. Über GitHub Sponsors oder Ko-fi kannst du die Entwicklung unterstützen.</string>
+    <string name="sponsor_github" translatable="false">GitHub Sponsors</string>
+    <string name="sponsor_kofi" translatable="false">Ko-fi</string>
     <string name="license">Lizenz</string>
     <string name="license_value" translatable="false">Apache 2.0</string>
     <string name="source_code">Quellcode</string>
