@@ -24,7 +24,7 @@
     <string name="tap">Tap</string>
     <string name="hint_accents">Punkte antippen, um die Betonung zu ändern</string>
     <string name="time_signature">Taktart</string>
-    <string name="custom_sig">Eigene:</string>
+    <string name="custom_sig">Eigene Taktart: %1$s</string>
     <string name="beats_per_bar">Schläge pro Takt</string>
     <string name="note_value">Notenwert</string>
     <string name="subdivision">Unterteilung</string>

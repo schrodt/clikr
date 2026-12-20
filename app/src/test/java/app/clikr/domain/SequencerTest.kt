@@ -51,6 +51,8 @@ class SequencerTest {
         val a = Accent.STRONG; val m = Accent.MEDIUM; val n = Accent.NORMAL
         assertEquals(listOf(a, n, m, n, m, n, n), defaultAccents(TimeSignature(7, 8)))
         assertEquals(listOf(a, n, n, m, n, n), defaultAccents(TimeSignature(6, 8)))
+        assertEquals(listOf(a, n, n, m, n), defaultAccents(TimeSignature(5, 4)))
+        assertEquals(listOf(a, n, n, m, n, n, m, n, n), defaultAccents(TimeSignature(9, 8)))
         assertEquals(listOf(a, n, n, n), defaultAccents(TimeSignature(4, 4)))
     }
 

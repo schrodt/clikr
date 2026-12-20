@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
@@ -48,10 +49,14 @@ fun TimeSignatureChips(value: TimeSignature, onChange: (TimeSignature) -> Unit, 
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.custom_sig), color = Brand.TextMuted)
+        // Eigene Taktart: Zähler und Nenner untereinander, damit es auch im schmalen Dialog passt.
+        Text(stringResource(R.string.custom_sig, value.toString()), color = Brand.TextMuted, modifier = Modifier.padding(top = 4.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.beats_per_bar), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Stepper(value.beats, 1..32, onChange = { onChange(TimeSignature(it, value.unit)) }, label = stringResource(R.string.beats_per_bar))
-            Text("/", style = MaterialTheme.typography.titleLarge)
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.note_value), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             val units = listOf(2, 4, 8, 16)
             Stepper(
                 value.unit, 2..16,
@@ -61,6 +66,7 @@ fun TimeSignatureChips(value: TimeSignature, onChange: (TimeSignature) -> Unit, 
                     onChange(TimeSignature(value.beats, next))
                 },
                 label = stringResource(R.string.note_value),
+                text = "1/${value.unit}",
             )
         }
     }
