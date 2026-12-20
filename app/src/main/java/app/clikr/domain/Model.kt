@@ -87,7 +87,26 @@ fun List<Accent>.fittedTo(sig: TimeSignature): List<Accent> =
  */
 fun beatSeconds(bpm: Double, sig: TimeSignature): Double = 60.0 / bpm * 4.0 / sig.unit
 
-/** Ein wiederverwendbarer Teil eines Songs (Intro, Strophe, Refrain …). */
+/** Ein Takt einer Taktfolge: Taktart und Betonung je Schlag. */
+@Serializable
+data class Meter(
+    val sig: TimeSignature,
+    val accents: List<Accent> = defaultAccents(sig),
+) {
+    /** Betonungen passend zur Taktart (fehlende Schläge nach Standard). */
+    fun fitted(): Meter = if (accents.size == sig.beats) this else copy(accents = accents.fittedTo(sig))
+
+    /** Neue Taktart; Betonungen werden passend neu gesetzt. */
+    fun withSig(newSig: TimeSignature): Meter = if (newSig == sig) this else Meter(newSig)
+}
+
+/**
+ * Ein wiederverwendbarer Teil eines Songs (Intro, Strophe, Refrain …).
+ *
+ * Die Taktart kann sich innerhalb des Teils ändern: [sig] und [accents] gelten für den ersten Takt der
+ * Taktfolge, [moreMeters] für die folgenden (z. B. 6/8 6/8 5/8 6/8 5/8 5/8). Die Folge wiederholt sich
+ * über alle [bars] Takte des Teils. Ohne [moreMeters] hat jeder Takt die Taktart [sig].
+ */
 @Serializable
 data class Part(
     val id: String = UUID.randomUUID().toString(),
@@ -99,17 +118,40 @@ data class Part(
     val targetBpm: Int? = null,
     val accents: List<Accent> = defaultAccents(sig),
     val subdivision: Subdivision = Subdivision.NONE,
+    /** Weitere Takte der Taktfolge nach dem ersten; leer = jeder Takt wie der erste. */
+    val moreMeters: List<Meter> = emptyList(),
 ) {
-    fun accentAt(beat: Int): Accent = accents.getOrNull(beat) ?: defaultAccents(sig)[beat]
+    /** Die Taktfolge, mindestens ein Takt. */
+    val meters: List<Meter> get() = listOf(Meter(sig, accents).fitted()) + moreMeters.map { it.fitted() }
 
-    /** Neue Taktart; Betonungen werden passend neu gesetzt. */
+    /** Ändert sich die Taktart innerhalb des Teils? */
+    val hasMeterChanges: Boolean get() = moreMeters.isNotEmpty()
+
+    /** Taktart und Betonung von Takt [bar] (0-basiert) dieses Teils. */
+    fun meterOf(bar: Int): Meter = meters.let { it[Math.floorMod(bar, it.size)] }
+
+    /** Neue Taktfolge (mindestens ein Takt). */
+    fun withMeters(list: List<Meter>): Part {
+        require(list.isNotEmpty())
+        return copy(sig = list[0].sig, accents = list[0].accents, moreMeters = list.drop(1))
+    }
+
+    /** Neue Taktart für den ersten Takt; Betonungen werden passend neu gesetzt. */
     fun withSig(newSig: TimeSignature): Part =
         if (newSig == sig) this else copy(sig = newSig, accents = defaultAccents(newSig))
+
+    /** Kurzform für Listen: „4/4“ oder bei Taktwechseln die Folge, z. B. „6/8 6/8 5/8“. */
+    fun meterLabel(): String = meters.joinToString(" ") { it.sig.toString() }
 }
 
 /** Ein Eintrag im Ablauf: welcher Teil, wie oft hintereinander. */
 @Serializable
-data class ArrangementItem(val partId: String, val repeats: Int = 1)
+data class ArrangementItem(
+    val partId: String,
+    val repeats: Int = 1,
+    /** Eindeutig im Ablauf, damit sich Einträge auch bei gleichen Teilen verschieben lassen. */
+    val id: String = UUID.randomUUID().toString(),
+)
 
 @Serializable
 data class Song(
@@ -133,6 +175,12 @@ data class Song(
     /** Teil löschen, samt aller Einträge im Ablauf. */
     fun withoutPart(partId: String): Song =
         copy(parts = parts.filterNot { it.id == partId }, arrangement = arrangement.filterNot { it.partId == partId })
+
+    /** Verschiebt den Ablauf-Eintrag von [from] an die Stelle [to]. */
+    fun withArrangementMoved(from: Int, to: Int): Song {
+        if (from == to || from !in arrangement.indices || to !in arrangement.indices) return this
+        return copy(arrangement = arrangement.toMutableList().apply { add(to, removeAt(from)) })
+    }
 
     fun withPart(part: Part): Song =
         if (parts.any { it.id == part.id }) copy(parts = parts.map { if (it.id == part.id) part else it })

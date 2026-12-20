@@ -66,7 +66,7 @@ class SequencerTest {
         assertEquals("Intro", plan.segments[1].name)
         val chorusTwice = plan.segments.filter { it.itemIndex == 6 }
         assertEquals(listOf(0, 1), chorusTwice.map { it.repeat })
-        assertEquals(60, song.totalBars())
+        assertEquals(66, song.totalBars())
     }
 
     @Test
@@ -116,5 +116,62 @@ class SequencerTest {
     @Test
     fun `song without arrangement has no segments`() {
         assertTrue(SongPlan(Song(name = "leer")).segments.isEmpty())
+    }
+
+    @Test
+    fun `meter sequence changes time signature bar by bar`() {
+        val eighths = listOf(6, 6, 5, 6, 5, 5).map { Meter(TimeSignature(it, 8)) }
+        val part = Part(name = "Riff", bars = 6, bpm = 120).withMeters(eighths)
+        val song = Song(name = "t", countInBars = 0, parts = listOf(part), arrangement = listOf(ArrangementItem(part.id)))
+        val clicks = generateSequence(SongPlan(song).source()::next).toList()
+        assertEquals(33, clicks.size)
+        // Achtel bei ♩ = 120: 0,25 s, ohne Lücken oder Sprünge zwischen den Takten
+        clicks.forEachIndexed { i, c -> assertEquals(i * 0.25, c.time, 1e-9) }
+        val barStarts = clicks.filter { it.position!!.beat == 0 }
+        assertEquals(listOf(6, 6, 5, 6, 5, 5), barStarts.map { it.position!!.beats })
+        assertTrue(barStarts.all { it.level == ClickLevel.STRONG })
+        // 5/8 als 2+3: leicht betont auf der 3. Achtel
+        assertEquals(ClickLevel.MEDIUM, clicks[12 + 2].level)
+        assertEquals(8.25, SongPlan(song).durationSeconds(), 1e-9)
+    }
+
+    @Test
+    fun `meter sequence repeats over all bars of the part`() {
+        val part = Part(name = "A", bars = 5, bpm = 60).withMeters(listOf(Meter(TimeSignature(3, 4)), Meter(TimeSignature(2, 4))))
+        val seg = SongPlan(Song(name = "t", countInBars = 0, parts = listOf(part), arrangement = listOf(ArrangementItem(part.id)))).segments[0]
+        assertEquals(listOf(3, 2, 3, 2, 3), (0 until 5).map { seg.meterOf(it).sig.beats })
+        assertEquals(13, seg.beatsTotal)
+        assertEquals(8, seg.beatsBefore(3))
+        assertEquals(8.0, seg.secondsUntil(3, 0), 1e-9)
+        assertEquals(13.0, seg.durationSeconds(), 1e-9)
+        assertEquals("3/4 2/4", part.meterLabel())
+    }
+
+    @Test
+    fun `tempo ramp runs across changing meters`() {
+        val part = Part(name = "R", bars = 2, bpm = 100, targetBpm = 120)
+            .withMeters(listOf(Meter(TimeSignature(4, 4)), Meter(TimeSignature(7, 8))))
+        val song = Song(name = "t", countInBars = 0, parts = listOf(part), arrangement = listOf(ArrangementItem(part.id)))
+        val clicks = generateSequence(SongPlan(song).source()::next).toList()
+        assertEquals(11, clicks.size)
+        assertEquals(100.0, clicks.first().position!!.bpm, 1e-9)
+        assertEquals(120.0, clicks.last().position!!.bpm, 1e-9)
+    }
+
+    @Test
+    fun `count-in uses the first bar of the first part`() {
+        val part = Part(name = "A", bars = 2, sig = TimeSignature(6, 8)).withMeters(listOf(Meter(TimeSignature(6, 8)), Meter(TimeSignature(5, 8))))
+        val plan = SongPlan(Song(name = "t", countInBars = 1, parts = listOf(part), arrangement = listOf(ArrangementItem(part.id))))
+        assertEquals(listOf(TimeSignature(6, 8)), plan.segments[0].meters.map { it.sig })
+    }
+
+    @Test
+    fun `arrangement entries can be moved`() {
+        val song = exampleSong()
+        val moved = song.withArrangementMoved(0, 3)
+        assertEquals(song.arrangement[0], moved.arrangement[3])
+        assertEquals(song.arrangement[1], moved.arrangement[0])
+        assertEquals(song.arrangement.toSet(), moved.arrangement.toSet())
+        assertEquals(song, song.withArrangementMoved(0, 99))
     }
 }

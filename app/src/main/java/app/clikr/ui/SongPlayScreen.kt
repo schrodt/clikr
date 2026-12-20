@@ -51,7 +51,6 @@ import app.clikr.audio.PlayMode
 import app.clikr.domain.Segment
 import app.clikr.domain.Song
 import app.clikr.domain.SongPlan
-import app.clikr.domain.beatSeconds
 import kotlin.math.roundToInt
 
 @Composable
@@ -79,7 +78,8 @@ fun SongPlayScreen(songId: Long, onBack: () -> Unit) {
     val seg: Segment = plan.segments.getOrNull(segIndex) ?: plan.segments.firstOrNull() ?: return
     val next = plan.segments.getOrNull(segIndex + 1)
     val elapsed = plan.startTimes.getOrElse(segIndex) { 0.0 } +
-        (pos?.let { p -> (0 until p.bar * seg.sig.beats + p.beat).sumOf { beatSeconds(seg.bpmAt(it), seg.sig) } } ?: 0.0)
+        (pos?.let { p -> seg.secondsUntil(p.bar, p.beat) } ?: 0.0)
+    val meter = seg.meterOf(pos?.bar ?: 0)
 
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -114,10 +114,10 @@ fun SongPlayScreen(songId: Long, onBack: () -> Unit) {
             )
             Text(stringResource(R.string.bar), color = Brand.TextMuted)
             Spacer(Modifier.height(20.dp))
-            BeatDots(seg.accents, pos?.beat)
+            BeatDots(meter.accents, pos?.beat)
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Chip(seg.sig.toString())
+                Chip(meter.sig.toString())
                 Chip("${(pos?.bpm ?: seg.startBpm.toDouble()).roundToInt()} BPM")
             }
         }
@@ -134,7 +134,7 @@ fun SongPlayScreen(songId: Long, onBack: () -> Unit) {
                         )
                     }
                     Text(
-                        "${n.sig}\n${n.startBpm}" + (n.endBpm?.let { " → $it" } ?: "") + " BPM",
+                        n.meters.map { it.sig }.distinct().joinToString(" · ") + "\n${n.startBpm}" + (n.endBpm?.let { " → $it" } ?: "") + " BPM",
                         color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall,
                     )
                 }

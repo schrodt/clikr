@@ -65,7 +65,7 @@
     <string name="count_in_none">Kein Vorzähler</string>
     <string name="count_in_label">Vorzähler</string>
     <string name="arrangement">Ablauf</string>
-    <string name="arrangement_hint">Eintrag antippen: öfter wiederholen, verschieben oder entfernen</string>
+    <string name="arrangement_hint">Antippen: wiederholen oder entfernen · Gedrückt halten und ziehen: verschieben</string>
     <string name="add_to_arrangement">Teil zum Ablauf hinzufügen</string>
     <string name="repeat_more">Wiederholen: ×%1$d</string>
     <string name="repeat_less">Weniger: ×%1$d</string>
@@ -132,4 +132,13 @@
         <item quantity="one">%d Abschnitt</item>
         <item quantity="other">%d Abschnitte</item>
     </plurals>
+    <string name="meter_sequence">Taktfolge</string>
+    <string name="meter_sequence_short">Taktfolge: %1$s</string>
+    <string name="meter_bar_n">Takt %1$d: %2$s</string>
+    <string name="meter_add">Takt</string>
+    <string name="meter_sequence_hint_single">Für Taktwechsel innerhalb des Teils weitere Takte hinzufügen, z. B. 6/8 6/8 5/8.</string>
+    <string name="meter_sequence_hint" tools:ignore="PluralsCandidate">Die Folge aus %1$d Takten wiederholt sich über alle %2$d Takte des Teils.</string>
+    <string name="meter_sequence_partial">Der Teil endet mitten in der Folge.</string>
+    <string name="time_signature_of_bar">Taktart von Takt %1$d</string>
+    <string name="meter_remove" tools:ignore="PluralsCandidate">Takt %1$d aus der Folge entfernen</string>
 </resources>
