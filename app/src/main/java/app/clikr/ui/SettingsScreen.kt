@@ -4,6 +4,14 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material3.Icon
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,6 +51,9 @@ import kotlin.math.roundToInt
 fun SettingsScreen() {
     val c = LocalContainer.current
     val settings by c.settings.settings.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
+    // Ohne Browser auf dem Gerät gibt es nichts zu öffnen; dann passiert einfach nichts.
+    fun open(url: String) = runCatching { uriHandler.openUri(url) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
@@ -96,11 +107,47 @@ fun SettingsScreen() {
         }
 
         SectionLabel(stringResource(R.string.about))
-        Surface(shape = RoundedCornerShape(14.dp), color = Brand.Surface) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.language_value))
-                Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
+        Surface(
+            onClick = { open(SPONSOR_URL) },
+            shape = RoundedCornerShape(14.dp),
+            color = Brand.Ink,
+            border = BorderStroke(1.dp, Brand.GreenMedium),
+        ) {
+            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Favorite, contentDescription = null, tint = Brand.Green)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.sponsor_title), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.sponsor_text), color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
+                }
+                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = Brand.TextMuted)
             }
+        }
+        Surface(shape = RoundedCornerShape(14.dp), color = Brand.Surface) {
+            Column {
+                LinkRow(stringResource(R.string.license), stringResource(R.string.license_value)) { open(LICENSE_URL) }
+                LinkRow(stringResource(R.string.source_code), "github.com/schrodt/clikr") { open(SOURCE_URL) }
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.language_value))
+                    Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+private const val SPONSOR_URL = "https://github.com/sponsors/schrodt"
+private const val SOURCE_URL = "https://github.com/schrodt/clikr"
+private const val LICENSE_URL = "https://github.com/schrodt/clikr/blob/main/LICENSE"
+
+@Composable
+private fun LinkRow(label: String, value: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = Brand.Surface) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, modifier = Modifier.weight(1f))
+            Text(value, color = Brand.TextMuted)
+            Spacer(Modifier.width(8.dp))
+            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = Brand.TextMuted, modifier = Modifier.size(18.dp))
         }
     }
 }

@@ -17,7 +17,8 @@ Ein Metronom, das ganze Songs kennt. Zwei Modi:
 | Sprache | Zunächst Deutsch; alle Texte als String-Ressourcen, damit Übersetzungen leicht nachkommen |
 | Song-Struktur | Teile mehrfach im Ablauf (A-B-A), Wiederholung je Ablauf-Eintrag |
 | Design | Dunkles Thema in Schwarz-Grün (Farbbasis von tikr), große Ziffern und Touch-Flächen |
-| Repositories | `clikr-dev` für die Entwicklung, separates Repo für Releases |
+| Repositories | `schrodt/clikr-dev` für die Entwicklung, `schrodt/clikr` öffentlich mit Releases (wie bei tikr) |
+| Lizenz | Apache 2.0 |
 | Tempo | BPM zählt Viertelnoten; ein Schlag hat den Notenwert der Taktart |
 
 ## Datenmodell
