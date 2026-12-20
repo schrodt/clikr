@@ -20,12 +20,14 @@ Ein Metronom, das ganze Songs kennt. Zwei Modi:
 | Repositories | `schrodt/clikr-dev` für die Entwicklung, `schrodt/clikr` öffentlich mit Releases (wie bei tikr) |
 | Lizenz | Apache 2.0 |
 | Tempo | BPM zählt Viertelnoten; ein Schlag hat den Notenwert der Taktart |
+| Taktwechsel im Teil | Taktfolge je Teil (erster Takt in `sig`/`accents`, weitere in `moreMeters`), wiederholt über alle Takte des Teils; ältere Songs bleiben gültig |
 
 ## Datenmodell
 ```
 Song            id, name, countInBars, parts, arrangement
-Part            id, name, bars, sig, bpm, targetBpm?, accents, subdivision
-ArrangementItem partId, repeats
+Part            id, name, bars, sig, bpm, targetBpm?, accents, subdivision, moreMeters
+Meter           sig, accents                (weitere Takte der Taktfolge eines Teils)
+ArrangementItem id, partId, repeats
 ```
 Songs werden als JSON in Room gespeichert (gleiches Format eignet sich für Export/Import).
 

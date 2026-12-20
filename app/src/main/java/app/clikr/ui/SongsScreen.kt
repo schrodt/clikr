@@ -97,7 +97,7 @@ private fun SongCard(song: Song, onClick: () -> Unit) {
                 Text(bpmText, color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
             }
             ArrangementBar(song, Modifier.fillMaxWidth().height(6.dp))
-            val sigs = song.validArrangement().map { it.second.sig.toString() }.distinct().joinToString(" · ")
+            val sigs = song.validArrangement().flatMap { it.second.meters }.map { it.sig.toString() }.distinct().joinToString(" · ")
             Text(
                 pluralStringResource(R.plurals.parts, song.parts.size, song.parts.size) + " · " +
                     pluralStringResource(R.plurals.sections, song.arrangement.size, song.arrangement.size) +

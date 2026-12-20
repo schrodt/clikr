@@ -22,8 +22,11 @@ den Ablauf Takt für Takt durch. Du zählst nicht mehr mit, du spielst.
   Triolen oder Vierer, Betonung je Schlag per Antippen: betont, leicht betont, normal oder stumm
 - **Songs aus Teilen:** Jeder Teil hat eigene Takte, Taktart, Tempo, Betonung und Unterteilung, auf Wunsch mit
   allmählichem Tempo-Übergang (accelerando, ritardando)
+- **Taktwechsel innerhalb eines Teils:** eine Taktfolge wie 6/8 · 6/8 · 5/8 · 6/8 · 5/8 · 5/8, jeder Takt mit eigener
+  Betonung; die Folge wiederholt sich über den ganzen Teil
 - **Ablauf wie im echten Song:** Teile beliebig oft aneinanderreihen, z. B. Strophe · Refrain · Strophe ·
-  Refrain · Bridge · Refrain ×2. Änderst du einen Teil, gilt das überall im Song.
+  Refrain · Bridge · Refrain ×2. Änderst du einen Teil, gilt das überall im Song. Die Reihenfolge änderst du per
+  Drag & Drop.
 - **Vorzähler** vor dem Song, Länge in Takten frei wählbar
 - **Wiedergabe:** aktueller Teil, Takt x von y, was als Nächstes kommt, zum vorigen oder nächsten Teil springen,
   einen Teil in Schleife üben
@@ -54,7 +57,9 @@ Voraussetzung ist Android 8.0 oder neuer.
 
 1. Unter **Songs** einen neuen Song anlegen.
 2. **Teile** anlegen, z. B. „Strophe: 8 Takte, 4/4, 96 BPM“ und „Refrain: 8 Takte, 6/8, 120 BPM“.
-3. Im **Ablauf** die Teile in der gewünschten Reihenfolge hinzufügen und bei Bedarf wiederholen.
+   Wechselt die Taktart innerhalb eines Teils, unter **Taktfolge** mit „+ Takt“ weitere Takte anlegen.
+3. Im **Ablauf** die Teile in der gewünschten Reihenfolge hinzufügen und bei Bedarf wiederholen. Zum Umsortieren
+   einen Eintrag gedrückt halten und ziehen.
 4. **Song abspielen** tippen: clikr zählt vor und folgt dem Ablauf bis zum Ende.
 
 Songs werden automatisch gespeichert.

@@ -44,24 +44,55 @@ data class Segment(
     val partId: String?,
     val name: String,
     val bars: Int,
-    val sig: TimeSignature,
-    val accents: List<Accent>,
+    /** Taktfolge; wiederholt sich über alle [bars] Takte. */
+    val meters: List<Meter>,
     val subdivision: Subdivision,
     val startBpm: Int,
     val endBpm: Int?,
 ) {
+    init { require(meters.isNotEmpty()) }
+
     val isCountIn get() = itemIndex < 0
-    val beatsTotal get() = bars * sig.beats
+
+    /** Taktart und Betonung von Takt [bar] (0-basiert). */
+    fun meterOf(bar: Int): Meter = meters[Math.floorMod(bar, meters.size)]
+
+    /** Erster Takt; für Anzeigen wie „was kommt als Nächstes“. */
+    val firstSig: TimeSignature get() = meters[0].sig
+
+    /** Schläge vor Takt [bar], über die ganze Taktfolge gezählt. */
+    fun beatsBefore(bar: Int): Int {
+        val cycle = meters.sumOf { it.sig.beats }
+        val full = bar / meters.size
+        return full * cycle + (0 until bar % meters.size).sumOf { meters[it].sig.beats }
+    }
+
+    val beatsTotal get() = beatsBefore(bars)
 
     /** Tempo am Schlag [index] (0 … [beatsTotal]-1), mit linearem Übergang zu [endBpm]. */
     fun bpmAt(index: Int): Double {
         val end = endBpm ?: return startBpm.toDouble()
-        if (beatsTotal <= 1) return startBpm.toDouble()
-        val t = index.coerceIn(0, beatsTotal - 1).toDouble() / (beatsTotal - 1)
+        val total = beatsTotal
+        if (total <= 1) return startBpm.toDouble()
+        val t = index.coerceIn(0, total - 1).toDouble() / (total - 1)
         return startBpm + (end - startBpm) * t
     }
 
-    fun durationSeconds(): Double = (0 until beatsTotal).sumOf { beatSeconds(bpmAt(it), sig) }
+    /** Zeit vom Anfang des Abschnitts bis zu Schlag [beat] in Takt [bar]. */
+    fun secondsUntil(bar: Int, beat: Int): Double {
+        var t = 0.0
+        var index = 0
+        for (b in 0 until bars) {
+            val sig = meterOf(b).sig
+            for (i in 0 until sig.beats) {
+                if (b == bar && i == beat) return t
+                t += beatSeconds(bpmAt(index++), sig)
+            }
+        }
+        return t
+    }
+
+    fun durationSeconds(): Double = secondsUntil(bars, 0)
 }
 
 /** Ein Song, aufgelöst in die Folge der zu spielenden Abschnitte. */
@@ -73,7 +104,7 @@ class SongPlan(val song: Song) {
             add(
                 Segment(
                     itemIndex = -1, repeat = 0, repeats = 1, partId = null, name = "",
-                    bars = song.countInBars, sig = first.sig, accents = first.accents.fittedTo(first.sig),
+                    bars = song.countInBars, meters = listOf(first.meters[0]),
                     subdivision = Subdivision.NONE, startBpm = first.bpm, endBpm = null,
                 )
             )
@@ -84,8 +115,8 @@ class SongPlan(val song: Song) {
                 add(
                     Segment(
                         itemIndex = index, repeat = r, repeats = item.repeats.coerceAtLeast(1),
-                        partId = part.id, name = part.name, bars = part.bars.coerceAtLeast(1), sig = part.sig,
-                        accents = part.accents.fittedTo(part.sig), subdivision = part.subdivision,
+                        partId = part.id, name = part.name, bars = part.bars.coerceAtLeast(1),
+                        meters = part.meters, subdivision = part.subdivision,
                         startBpm = part.bpm, endBpm = part.targetBpm,
                     )
                 )
@@ -128,25 +159,29 @@ class SongSource(private val plan: SongPlan, startSegment: Int, @Volatile var lo
     private var bar = 0
     private var beat = 0
     private var sub = 0
+    /** Schlag im Abschnitt, über alle Takte gezählt (für den Tempo-Übergang). */
+    private var index = 0
     private var time = 0.0
 
     override fun next(): Click? {
         val s = plan.segments.getOrNull(seg) ?: return null
-        val index = bar * s.sig.beats + beat
+        val meter = s.meterOf(bar)
         val bpm = s.bpmAt(index)
         val perBeat = s.subdivision.perBeat
         val click = if (sub == 0) {
-            Click(time, s.accents[beat].toLevel(), BeatPosition(seg, bar, s.bars, beat, s.sig.beats, bpm))
+            Click(time, meter.accents[beat].toLevel(), BeatPosition(seg, bar, s.bars, beat, meter.sig.beats, bpm))
         } else {
             Click(time, ClickLevel.SUB)
         }
-        time += beatSeconds(bpm, s.sig) / perBeat
+        time += beatSeconds(bpm, meter.sig) / perBeat
         if (++sub == perBeat) {
             sub = 0
-            if (++beat == s.sig.beats) {
+            index++
+            if (++beat == meter.sig.beats) {
                 beat = 0
                 if (++bar == s.bars) {
                     bar = 0
+                    index = 0
                     if (!loop) seg++
                 }
             }

@@ -42,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.clikr.R
 import app.clikr.domain.ArrangementItem
@@ -223,10 +225,16 @@ private fun ArrangementSection(song: Song, update: ((Song) -> Song) -> Unit) {
     Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.arrangement), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.arrangement_hint), color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
+        val reorder = rememberReorderState(song.arrangement.map { it.id }) { from, to ->
+            update { it.withArrangementMoved(from, to) }
+        }
+        ReorderHaptics(reorder)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             song.arrangement.forEachIndexed { index, item ->
                 val part = song.part(item.partId) ?: return@forEachIndexed
-                ArrangementChip(song, index, item, part, update)
+                key(item.id) {
+                    ArrangementChip(song, index, item, part, update, Modifier.reorderable(reorder, item.id), reorder.dragging == item.id)
+                }
             }
             AddToArrangement(song, update)
         }
@@ -234,12 +242,19 @@ private fun ArrangementSection(song: Song, update: ((Song) -> Song) -> Unit) {
 }
 
 @Composable
-private fun ArrangementChip(song: Song, index: Int, item: ArrangementItem, part: Part, update: ((Song) -> Song) -> Unit) {
+private fun ArrangementChip(
+    song: Song, index: Int, item: ArrangementItem, part: Part, update: ((Song) -> Song) -> Unit,
+    modifier: Modifier, dragging: Boolean,
+) {
     var menu by remember { mutableStateOf(false) }
     fun setItems(change: (MutableList<ArrangementItem>) -> Unit) =
         update { s -> s.copy(arrangement = s.arrangement.toMutableList().also(change)) }
-    Box {
-        Surface(onClick = { menu = true }, shape = RoundedCornerShape(12.dp), color = Brand.Surface) {
+    Box(modifier) {
+        Surface(
+            onClick = { menu = true }, shape = RoundedCornerShape(12.dp),
+            color = if (dragging) Brand.SurfaceHighest else Brand.Surface,
+            border = if (dragging) BorderStroke(1.5.dp, Brand.Green) else null,
+        ) {
             Row(Modifier.height(40.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(10.dp).clip(CircleShape).background(song.colorOf(part.id)))
                 Spacer(Modifier.width(8.dp))
@@ -319,9 +334,16 @@ private fun PartCard(song: Song, part: Part, onClick: () -> Unit) {
                         stringResource(R.string.uses_in_arrangement, song.usesOf(part.id)),
                     color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall,
                 )
+                if (part.hasMeterChanges) {
+                    Text(
+                        stringResource(R.string.meter_sequence_short, part.meterLabel()),
+                        color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text(part.sig.toString(), style = MaterialTheme.typography.titleMedium)
+                Text(part.meters.map { it.sig }.distinct().joinToString(" · "), style = MaterialTheme.typography.titleMedium)
                 Text(
                     if (part.targetBpm != null) "${part.bpm} → ${part.targetBpm} BPM" else "${part.bpm} BPM",
                     color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall,

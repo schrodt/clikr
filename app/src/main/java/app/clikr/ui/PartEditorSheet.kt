@@ -1,6 +1,19 @@
 package app.clikr.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.selected
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +53,7 @@ import app.clikr.domain.Accent
 import app.clikr.domain.MAX_BPM
 import app.clikr.domain.MIN_BPM
 import app.clikr.domain.Part
-import app.clikr.domain.fittedTo
+import app.clikr.domain.Meter
 
 /** Bearbeiten eines Teils; Änderungen gelten sofort, auch überall im Ablauf. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,17 +93,7 @@ fun PartEditorSheet(part: Part, uses: Int, onChange: (Part) -> Unit, onDelete: (
                 }
             }
 
-            Labeled(stringResource(R.string.time_signature)) {
-                TimeSignatureChips(part.sig, { onChange(part.withSig(it)) })
-            }
-
-            Labeled(stringResource(R.string.accents)) {
-                AccentBars(part.accents.fittedTo(part.sig)) { i ->
-                    val list = part.accents.fittedTo(part.sig).toMutableList()
-                    list[i] = list[i].next()
-                    onChange(part.copy(accents = list))
-                }
-            }
+            MeterSequenceEditor(part, onChange)
 
             Surface(onClick = { onChange(part.copy(subdivision = part.subdivision.next())) }, shape = RoundedCornerShape(14.dp), color = Brand.SurfaceHigh) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -168,3 +171,88 @@ fun AccentBars(accents: List<Accent>, onToggle: (Int) -> Unit) {
         }
     }
 }
+
+/**
+ * Taktfolge eines Teils: eine Reihe von Takten mit eigener Taktart und Betonung (z. B. 6/8 6/8 5/8).
+ * Ein Takt ist ausgewählt; Taktart und Betonung darunter gelten für ihn.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MeterSequenceEditor(part: Part, onChange: (Part) -> Unit) {
+    val meters = part.meters
+    var selected by remember(part.id) { mutableIntStateOf(0) }
+    val sel = selected.coerceIn(0, meters.lastIndex)
+    fun setMeters(list: List<Meter>) {
+        // Der Teil soll mindestens einmal die ganze Folge spielen.
+        val p = part.withMeters(list)
+        onChange(if (p.bars < list.size) p.copy(bars = list.size) else p)
+    }
+
+    Labeled(stringResource(R.string.meter_sequence)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            meters.forEachIndexed { i, m ->
+                val active = i == sel
+                val label = stringResource(R.string.meter_bar_n, i + 1, m.sig.toString())
+                Surface(
+                    onClick = { selected = i },
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (active) Brand.GreenContainer else Brand.SurfaceHigh,
+                    border = if (active) BorderStroke(1.5.dp, Brand.Green) else null,
+                    modifier = Modifier.semantics { contentDescription = label; this.selected = active },
+                ) {
+                    Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("${i + 1}", color = Brand.TextMuted, style = MaterialTheme.typography.labelSmall)
+                        Text(m.sig.toString(), fontWeight = FontWeight.Bold, color = if (active) Brand.Green else Brand.Text)
+                    }
+                }
+            }
+            Surface(
+                onClick = {
+                    setMeters(meters + meters[sel])
+                    selected = meters.size
+                },
+                shape = RoundedCornerShape(10.dp),
+                color = Brand.Ink,
+                border = BorderStroke(1.5.dp, Brand.Outline),
+                enabled = meters.size < MAX_METERS,
+            ) {
+                Row(Modifier.height(44.dp).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(stringResource(R.string.meter_add))
+                }
+            }
+        }
+        Text(
+            if (meters.size == 1) stringResource(R.string.meter_sequence_hint_single)
+            else stringResource(R.string.meter_sequence_hint, meters.size, part.bars) +
+                (if (part.bars % meters.size != 0) " " + stringResource(R.string.meter_sequence_partial) else ""),
+            color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall,
+        )
+    }
+
+    val meter = meters[sel]
+    Labeled(
+        if (meters.size == 1) stringResource(R.string.time_signature)
+        else stringResource(R.string.time_signature_of_bar, sel + 1),
+    ) {
+        TimeSignatureChips(meter.sig, { sig -> setMeters(meters.toMutableList().also { it[sel] = meter.withSig(sig) }) })
+    }
+
+    Labeled(stringResource(R.string.accents)) {
+        AccentBars(meter.accents) { i ->
+            val accents = meter.accents.toMutableList().also { it[i] = it[i].next() }
+            setMeters(meters.toMutableList().also { it[sel] = meter.copy(accents = accents) })
+        }
+    }
+
+    if (meters.size > 1) {
+        TextButton(onClick = {
+            setMeters(meters.toMutableList().also { it.removeAt(sel) })
+            selected = (sel - 1).coerceAtLeast(0)
+        }) { Text(stringResource(R.string.meter_remove, sel + 1), color = Brand.TextMuted) }
+    }
+}
+
+/** Höchstens so viele Takte in einer Taktfolge. */
+private const val MAX_METERS = 32
