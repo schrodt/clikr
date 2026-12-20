@@ -19,7 +19,7 @@ data class TimeSignature(val beats: Int, val unit: Int) {
     override fun toString() = "$beats/$unit"
 
     companion object {
-        val VALID_UNITS = setOf(1, 2, 4, 8, 16)
+        val VALID_UNITS = setOf(1, 2, 4, 8, 16, 32)
         val FOUR_FOUR = TimeSignature(4, 4)
 
         /** Taktarten, die in der Auswahl direkt angeboten werden. */
