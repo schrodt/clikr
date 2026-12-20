@@ -57,9 +57,9 @@ fun TimeSignatureChips(value: TimeSignature, onChange: (TimeSignature) -> Unit, 
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.note_value), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            val units = listOf(2, 4, 8, 16)
+            val units = listOf(2, 4, 8, 16, 32)
             Stepper(
-                value.unit, 2..16,
+                value.unit, 2..32,
                 onChange = { n ->
                     val i = units.indexOf(value.unit)
                     val next = if (n > value.unit) units.getOrElse(i + 1) { value.unit } else units.getOrElse(i - 1) { value.unit }

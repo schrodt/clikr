@@ -26,6 +26,8 @@ class TapTempoTest {
     fun `time signature parsing`() {
         assertEquals(TimeSignature(7, 8), TimeSignature.parse("7/8"))
         assertNull(TimeSignature.parse("7/7"))
+        assertEquals(TimeSignature(9, 32), TimeSignature.parse("9/32"))
+        assertNull(TimeSignature.parse("4/64"))
         assertNull(TimeSignature.parse("abc"))
     }
 }
