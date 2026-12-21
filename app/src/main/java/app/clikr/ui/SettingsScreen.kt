@@ -35,6 +35,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +60,9 @@ import kotlin.math.roundToInt
 fun SettingsScreen() {
     val c = LocalContainer.current
     val settings by c.settings.settings.collectAsStateWithLifecycle()
+    val songs by remember { c.songs.observeAll() }.collectAsStateWithLifecycle(emptyList())
+    val export = rememberSongExport()
+    val pickImport = rememberImportPicker()
     val uriHandler = LocalUriHandler.current
     // Ohne Browser auf dem Gerät gibt es nichts zu öffnen; dann passiert einfach nichts.
     fun open(url: String) = runCatching { uriHandler.openUri(url) }
@@ -125,6 +130,18 @@ fun SettingsScreen() {
                 )
             }
         }
+
+        SectionLabel(stringResource(R.string.songs_backup))
+        Surface(shape = RoundedCornerShape(14.dp), color = Brand.Surface) {
+            Column {
+                if (songs.isNotEmpty()) {
+                    LinkRow(stringResource(R.string.backup_all), "${songs.size}", external = false) { export.save(songs) }
+                    HorizontalDivider(color = Brand.Ink)
+                }
+                LinkRow(stringResource(R.string.import_songs), "", external = false) { pickImport() }
+            }
+        }
+        Text(stringResource(R.string.backup_hint), color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
 
         SectionLabel(stringResource(R.string.about))
         Surface(
