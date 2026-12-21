@@ -13,10 +13,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+/** Hell, dunkel oder wie im System eingestellt. */
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
 data class Settings(
     val soundSet: SoundSet = SoundSet.CLICK,
     val volume: Float = 0.8f,
     val keepScreenOn: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val exampleCreated: Boolean = false,
     /** Version, deren Hinweise zuletzt gezeigt wurden (oder in der die App neu installiert wurde). */
     val lastSeenVersion: String? = null,
@@ -36,6 +40,7 @@ class SettingsStore(context: Context) {
             .putString("soundSet", s.soundSet.name)
             .putFloat("volume", s.volume)
             .putBoolean("keepScreenOn", s.keepScreenOn)
+            .putString("themeMode", s.themeMode.name)
             .putBoolean("exampleCreated", s.exampleCreated)
             .putString("lastSeenVersion", s.lastSeenVersion)
             .apply()
@@ -45,6 +50,7 @@ class SettingsStore(context: Context) {
         soundSet = runCatching { SoundSet.valueOf(prefs.getString("soundSet", null)!!) }.getOrDefault(SoundSet.CLICK),
         volume = prefs.getFloat("volume", 0.8f),
         keepScreenOn = prefs.getBoolean("keepScreenOn", true),
+        themeMode = runCatching { ThemeMode.valueOf(prefs.getString("themeMode", null)!!) }.getOrDefault(ThemeMode.SYSTEM),
         exampleCreated = prefs.getBoolean("exampleCreated", false),
         lastSeenVersion = prefs.getString("lastSeenVersion", null),
     )

@@ -295,7 +295,7 @@ private fun Transport(
             shape = CircleShape,
             modifier = Modifier.size(playSize),
             contentPadding = PaddingValues(0.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.Ink),
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.OnGreen),
         ) {
             Icon(
                 if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,

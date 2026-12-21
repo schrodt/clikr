@@ -244,7 +244,7 @@ private fun PlayButton(playing: Boolean, size: Dp, modifier: Modifier, onClick: 
         modifier = modifier.size(size),
         shape = CircleShape,
         contentPadding = PaddingValues(0.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.Ink),
+        colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.OnGreen),
     ) {
         Icon(
             if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
@@ -272,7 +272,7 @@ private fun <T> ChoiceRow(options: List<T>, selected: T, label: @Composable (T) 
                 selected = o == selected,
                 onClick = { onSelect(o) },
                 label = { Text(label(o), fontWeight = FontWeight.Bold) },
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Brand.Green, selectedLabelColor = Brand.Ink),
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Brand.Green, selectedLabelColor = Brand.OnGreen),
             )
         }
     }

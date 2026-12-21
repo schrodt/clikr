@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.clikr.BuildConfig
 import app.clikr.R
+import app.clikr.data.ThemeMode
 import app.clikr.audio.SoundSet
 import app.clikr.domain.ClickLevel
 import kotlin.math.roundToInt
@@ -80,8 +81,8 @@ fun SettingsScreen() {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.listen_variants), color = Brand.TextMuted, style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PreviewButton(stringResource(R.string.accent_strong), Brand.Green, Brand.Ink, Modifier.weight(1f)) { c.player.preview(ClickLevel.STRONG) }
-                    PreviewButton(stringResource(R.string.accent_medium_short), Brand.GreenMedium, Brand.Ink, Modifier.weight(1f)) { c.player.preview(ClickLevel.MEDIUM) }
+                    PreviewButton(stringResource(R.string.accent_strong), Brand.Green, Brand.OnGreen, Modifier.weight(1f)) { c.player.preview(ClickLevel.STRONG) }
+                    PreviewButton(stringResource(R.string.accent_medium_short), Brand.GreenMedium, Brand.OnGreenMedium, Modifier.weight(1f)) { c.player.preview(ClickLevel.MEDIUM) }
                     PreviewButton(stringResource(R.string.accent_normal), Brand.SurfaceHighest, Brand.Text, Modifier.weight(1f)) { c.player.preview(ClickLevel.NORMAL) }
                 }
             }
@@ -100,6 +101,19 @@ fun SettingsScreen() {
             }
         }
 
+        SectionLabel(stringResource(R.string.appearance))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                ThemeMode.SYSTEM to R.string.theme_system,
+                ThemeMode.LIGHT to R.string.theme_light,
+                ThemeMode.DARK to R.string.theme_dark,
+            ).forEach { (mode, label) ->
+                ThemeOption(stringResource(label), settings.themeMode == mode, Modifier.weight(1f)) {
+                    c.settings.update { it.copy(themeMode = mode) }
+                }
+            }
+        }
+
         SectionLabel(stringResource(R.string.playback))
         Surface(shape = RoundedCornerShape(14.dp), color = Brand.Surface) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -107,7 +121,7 @@ fun SettingsScreen() {
                 Switch(
                     checked = settings.keepScreenOn,
                     onCheckedChange = { on -> c.settings.update { it.copy(keepScreenOn = on) } },
-                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Green, checkedThumbColor = Brand.Ink),
+                    colors = SwitchDefaults.colors(checkedTrackColor = Brand.Green, checkedThumbColor = Brand.OnGreen),
                 )
             }
         }
@@ -187,6 +201,22 @@ private fun SoundCard(title: String, hint: String, selected: Boolean, modifier: 
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.Center) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(hint, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun ThemeOption(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) Brand.GreenContainer else Brand.Surface,
+        contentColor = if (selected) Brand.OnGreenContainer else Brand.Text,
+        border = BorderStroke(2.dp, if (selected) Brand.Green else Brand.SurfaceHighest),
+        modifier = modifier.height(48.dp).semantics { this.selected = selected; role = Role.RadioButton },
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(label, fontWeight = FontWeight.SemiBold, maxLines = 1, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

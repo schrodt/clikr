@@ -32,6 +32,7 @@ den Ablauf Takt für Takt durch. Du zählst nicht mehr mit, du spielst.
   einen Teil in Schleife üben
 - **Hoch- und Querformat, Handy und Tablet:** Quer sitzt die Navigation links; auf dem Tablet stehen Song-Liste,
   Ablauf und Teile nebeneinander, beim Abspielen ist der ganze Ablauf zu sehen
+- **Hell und dunkel:** folgt der Einstellung des Handys oder fest hell bzw. dunkel; dunkel ist für die Bühne gedacht
 - **Klänge:** „Klick“ und „Beep“, jeweils mit eigenem Klang für betonte, leicht betonte und normale Schläge
 - **Genaues Timing:** Die Klicks werden sample-genau berechnet statt per Timer ausgelöst, so läuft auch bei
   Tempo- und Taktwechseln nichts aus dem Takt

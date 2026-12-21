@@ -156,7 +156,7 @@ fun SongEditorScreen(songId: Long, onBack: () -> Unit, onPlay: (Long) -> Unit, e
                     enabled = canPlay,
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.Ink),
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.OnGreen),
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
@@ -319,7 +319,7 @@ private fun EditorTopBar(
         if (onPlay != null) {
             Button(
                 onClick = onPlay, shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.Ink),
+                colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.OnGreen),
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
@@ -394,7 +394,7 @@ private fun EditorTabs(tab: EditorTab, song: Song, modifier: Modifier = Modifier
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    label, color = if (selected) Brand.Ink else Brand.TextMuted,
+                    label, color = if (selected) Brand.OnGreen else Brand.TextMuted,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 )
             }
@@ -472,7 +472,7 @@ private fun ArrangementRow(
 @Composable
 private fun RepeatBadge(repeats: Int) {
     Text(
-        "×$repeats", color = Brand.Ink, fontWeight = FontWeight.Bold,
+        "×$repeats", color = Brand.OnGreen, fontWeight = FontWeight.Bold,
         style = MaterialTheme.typography.labelMedium,
         modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Brand.Green).padding(horizontal = 6.dp, vertical = 1.dp),
     )

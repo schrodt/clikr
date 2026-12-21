@@ -46,7 +46,7 @@ fun TimeSignatureChips(value: TimeSignature, onChange: (TimeSignature) -> Unit, 
                     label = { Text(sig.toString(), fontWeight = FontWeight.Bold) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = Brand.Green,
-                        selectedLabelColor = Brand.Ink,
+                        selectedLabelColor = Brand.OnGreen,
                     ),
                 )
             }
