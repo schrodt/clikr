@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -19,12 +20,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.clikr.domain.Accent
 
-fun accentColor(accent: Accent): Color = when (accent) {
-    Accent.STRONG -> Brand.Green
-    Accent.MEDIUM -> Brand.GreenMedium
-    Accent.NORMAL -> Color(0xFFC4C4C4)
-    Accent.MUTE -> Brand.SurfaceHighest
+fun ClikrPalette.accentColor(accent: Accent): Color = when (accent) {
+    Accent.STRONG -> green
+    Accent.MEDIUM -> greenMedium
+    Accent.NORMAL -> accentNormal
+    Accent.MUTE -> surfaceHighest
 }
+
+@Composable
+@ReadOnlyComposable
+fun accentColor(accent: Accent): Color = LocalPalette.current.accentColor(accent)
 
 /**
  * Schlag-Punkte: einer pro Schlag, der aktuelle groß und hell. Nach einer Gruppe

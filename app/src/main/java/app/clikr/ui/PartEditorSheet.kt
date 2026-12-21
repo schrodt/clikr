@@ -131,7 +131,7 @@ private fun PartEditorContent(
                         Switch(
                             checked = part.targetBpm != null,
                             onCheckedChange = { on -> onChange(part.copy(targetBpm = if (on) part.bpm + 10 else null)) },
-                            colors = SwitchDefaults.colors(checkedTrackColor = Brand.Green, checkedThumbColor = Brand.Ink),
+                            colors = SwitchDefaults.colors(checkedTrackColor = Brand.Green, checkedThumbColor = Brand.OnGreen),
                         )
                     }
                     part.targetBpm?.let { target ->
@@ -147,7 +147,7 @@ private fun PartEditorContent(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.Ink),
+                colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.OnGreen),
             ) { Text(stringResource(R.string.done), fontWeight = FontWeight.SemiBold) }
         }
 }

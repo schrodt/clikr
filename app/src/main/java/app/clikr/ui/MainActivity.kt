@@ -70,12 +70,18 @@ private enum class Tab(val route: String, @StringRes val label: Int, val icon: I
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val ink = Brand.Ink.toArgb()
-        enableEdgeToEdge(SystemBarStyle.dark(ink), SystemBarStyle.dark(ink))
         val container = (application as ClikrApp).container
         setContent {
+            val settings by container.settings.settings.collectAsStateWithLifecycle()
+            val dark = settings.themeMode.isDark()
+            // Statusleiste und Navigationsleiste passend zum gewählten Design, nicht nur zum System.
+            LaunchedEffect(dark) {
+                val style = if (dark) SystemBarStyle.dark(DarkPalette.ink.toArgb())
+                else SystemBarStyle.light(LightPalette.ink.toArgb(), DarkPalette.ink.toArgb())
+                enableEdgeToEdge(style, style)
+            }
             CompositionLocalProvider(LocalContainer provides container) {
-                ClikrTheme {
+                ClikrTheme(dark = dark) {
                     KeepScreenOn()
                     ClikrNav()
                     val whatsNew by container.whatsNew.collectAsStateWithLifecycle()

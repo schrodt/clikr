@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -43,14 +44,13 @@ import app.clikr.domain.Song
 import app.clikr.domain.SongPlan
 import kotlinx.coroutines.launch
 
-/** Farben, mit denen Teile in Zeitleisten unterschieden werden (verschieden hell, nicht nur Farbton). */
-val PartColors = listOf(
-    Color(0xFF8E8E8E), Color(0xFFC4C4C4), Brand.Green, Brand.GreenMedium, Color(0xFF5A5A5A), Color(0xFFE4FFD1),
-)
-
+/** Farbe eines Teils in Zeitleisten (siehe [ClikrPalette.parts]). */
+@Composable
+@ReadOnlyComposable
 fun Song.colorOf(partId: String?): Color {
+    val p = LocalPalette.current
     val i = parts.indexOfFirst { it.id == partId }
-    return if (i < 0) Brand.SurfaceHighest else PartColors[i % PartColors.size]
+    return if (i < 0) p.surfaceHighest else p.parts[i % p.parts.size]
 }
 
 @Composable
@@ -83,7 +83,7 @@ fun SongsScreen(onOpen: (Long) -> Unit, modifier: Modifier = Modifier, selected:
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
             text = { Text(stringResource(R.string.new_song)) },
             containerColor = Brand.Green,
-            contentColor = Brand.Ink,
+            contentColor = Brand.OnGreen,
             modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
         )
     }
@@ -130,7 +130,7 @@ fun ArrangementBar(song: Song, modifier: Modifier = Modifier, highlight: Int? = 
             val part = song.part(item.partId) ?: return@forEachIndexed
             val color = when {
                 highlight == null -> song.colorOf(part.id)
-                i < highlight -> Color(0xFF5A5A5A)
+                i < highlight -> LocalPalette.current.done
                 i == highlight -> Brand.Green
                 else -> Brand.SurfaceHighest
             }

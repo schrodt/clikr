@@ -59,6 +59,10 @@
     <string name="beat_accent">Schlag %1$d: %2$s</string>
 
     <!-- Klang -->
+    <string name="appearance">Darstellung</string>
+    <string name="theme_system">Wie im System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
     <string name="sound">Klang</string>
     <string name="sound_click">Klick</string>
     <string name="sound_click_hint">kurz, trocken</string>

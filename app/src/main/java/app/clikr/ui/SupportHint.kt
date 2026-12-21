@@ -106,7 +106,7 @@ fun SupportHintCard(nowMs: () -> Long = System::currentTimeMillis) {
                         SupportHint.snooze(ctx, nowMs()); visible = false
                         runCatching { uri.openUri(KOFI_URL) }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.Ink),
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Green, contentColor = Brand.OnGreen),
                 ) { Text(stringResource(R.string.support_hint_support)) }
             }
         }
