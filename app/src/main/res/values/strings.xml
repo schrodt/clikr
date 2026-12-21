@@ -37,6 +37,12 @@
     <string name="whats_new_ok">Los geht’s</string>
     <string name="whats_new_settings">Neu in Version %1$s</string>
     <!-- Versionshinweise: je Version ein Array, eingetragen in WhatsNew.notes. Kurz halten. -->
+    <string-array name="whats_new_0_5_0">
+        <item>Heller Modus: Unter Einstellungen → Darstellung wählst du Hell, Dunkel oder wie im System.</item>
+        <item>Songs exportieren: In der Song-Liste über ⋮ einzelne oder alle Songs teilen oder als Datei speichern.</item>
+        <item>Songs importieren: Dateien über ⋮ oder die Einstellungen einlesen oder direkt mit clikr öffnen. Vorhandene Songs bleiben erhalten.</item>
+        <item>Backup: Unter Einstellungen → Songs sichern alle Songs auf einmal sichern, z. B. für ein neues Handy.</item>
+    </string-array>
     <string-array name="whats_new_0_4_0">
         <item>Querformat: Alle Ansichten lassen sich jetzt auch quer nutzen, die Navigation sitzt dann links.</item>
         <item>Tablets: Song-Liste und Editor nebeneinander, Ablauf und Teile auf einen Blick. Teile bearbeitest du in einem Panel daneben.</item>

@@ -13,6 +13,7 @@ class WhatsNewTest {
         assertTrue(WhatsNew.pending("0.4.0", lastSeen = "0.3.0", existingUser = true))
         // schon gesehen, auch als Vorabversion
         assertFalse(WhatsNew.pending("0.4.0", lastSeen = "0.4.0", existingUser = true))
+        assertTrue(WhatsNew.pending("0.5.0", lastSeen = "0.4.0", existingUser = true))
         assertFalse(WhatsNew.pending("0.4.0", lastSeen = "0.4.0-rc1", existingUser = true))
         // Neuinstallation
         assertFalse(WhatsNew.pending("0.4.0", lastSeen = null, existingUser = false))
