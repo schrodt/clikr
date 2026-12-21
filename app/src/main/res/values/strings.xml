@@ -11,6 +11,26 @@
     <string name="stop">Stopp</string>
     <string name="ok">OK</string>
     <string name="cancel">Abbrechen</string>
+    <string name="songs_menu">Weitere Aktionen</string>
+    <string name="export_songs">Songs exportieren</string>
+    <string name="import_songs">Songs importieren</string>
+    <string name="export_select_all">Alle</string>
+    <string name="export_select_none">Keine</string>
+    <string name="export_close">Auswahl beenden</string>
+    <string name="export_share">Teilen</string>
+    <string name="export_save">Speichern</string>
+    <string name="export_share_title">Songs teilen</string>
+    <string name="export_saved">Songs gespeichert</string>
+    <string name="export_failed">Die Datei konnte nicht geschrieben werden.</string>
+    <string name="import_hint">Die Songs werden zusätzlich zu deinen vorhandenen angelegt. Bei gleichem Namen wird eine Nummer angehängt.</string>
+    <string name="import_confirm">Importieren</string>
+    <string name="import_failed_title">Import nicht möglich</string>
+    <string name="import_failed_format">Die Datei enthält keine clikr-Songs oder ist beschädigt.</string>
+    <string name="import_failed_newer">Die Datei stammt aus einer neueren clikr-Version. Aktualisiere clikr und versuch es noch einmal.</string>
+    <string name="import_failed_empty">Die Datei enthält keine Songs.</string>
+    <string name="songs_backup">Songs sichern</string>
+    <string name="backup_all">Alle Songs als Datei sichern</string>
+    <string name="backup_hint">Zum Wiederherstellen oder für ein neues Handy: die Datei über „Songs importieren“ einlesen.</string>
     <string name="done">Fertig</string>
     <string name="close">Schließen</string>
     <string name="whats_new_title">Neu in clikr %1$s</string>
@@ -146,6 +166,18 @@
     <string name="notification_playing">clikr spielt</string>
     <string name="action_stop">Stopp</string>
 
+    <plurals name="export_selected">
+        <item quantity="one">%d Song ausgewählt</item>
+        <item quantity="other">%d Songs ausgewählt</item>
+    </plurals>
+    <plurals name="import_title">
+        <item quantity="one">%d Song importieren?</item>
+        <item quantity="other">%d Songs importieren?</item>
+    </plurals>
+    <plurals name="import_done">
+        <item quantity="one">%d Song importiert</item>
+        <item quantity="other">%d Songs importiert</item>
+    </plurals>
     <plurals name="bars">
         <item quantity="one">%d Takt</item>
         <item quantity="other">%d Takte</item>

@@ -6,6 +6,7 @@ import app.clikr.domain.ArrangementItem
 import app.clikr.domain.Part
 import app.clikr.domain.Song
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 class SongRepository(private val dao: SongDao, private val now: () -> Long = System::currentTimeMillis) {
@@ -31,6 +32,19 @@ class SongRepository(private val dao: SongDao, private val now: () -> Long = Sys
     suspend fun duplicate(song: Song, name: String): Long = save(song.copy(id = 0, name = name))
 
     suspend fun delete(id: Long) = dao.delete(id)
+
+    suspend fun all(): List<Song> = observeAll().first()
+
+    /** Importierte Songs als neue Songs speichern; bei gleichem Namen wird „(2)“ angehängt. */
+    suspend fun import(songs: List<Song>): Int {
+        val taken = all().map { it.name }.toMutableList()
+        songs.forEach { song ->
+            val name = SongExchange.uniqueName(song.name, taken)
+            taken += name
+            save(song.copy(id = 0, name = name))
+        }
+        return songs.size
+    }
 
     private fun SongEntity.toSong(): Song = SongJson.decode(data).copy(id = id, name = name)
 }

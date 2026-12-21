@@ -2,6 +2,7 @@ package app.clikr
 
 import android.app.Application
 import android.content.Context
+import android.net.Uri
 import app.clikr.audio.Player
 import app.clikr.data.SettingsStore
 import app.clikr.data.SongRepository
@@ -22,6 +23,8 @@ class AppContainer(context: Context) {
     val player = Player(context, settings, scope)
     /** true, solange die Hinweise zur neuen Version angezeigt werden sollen. */
     val whatsNew = MutableStateFlow(false)
+    /** Datei mit Songs, die importiert werden soll (aus der Dateiauswahl oder von einer anderen App). */
+    val pendingImport = MutableStateFlow<Uri?>(null)
 }
 
 class ClikrApp : Application() {

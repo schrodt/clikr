@@ -1,6 +1,9 @@
 package app.clikr.ui
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import androidx.core.content.IntentCompat
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -71,6 +74,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as ClikrApp).container
+        if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle()
             val dark = settings.themeMode.isDark()
@@ -84,6 +88,7 @@ class MainActivity : ComponentActivity() {
                 ClikrTheme(dark = dark) {
                     KeepScreenOn()
                     ClikrNav()
+                    ImportHost()
                     val whatsNew by container.whatsNew.collectAsStateWithLifecycle()
                     if (whatsNew) WhatsNewDialog(BuildConfig.VERSION_NAME) {
                         container.whatsNew.value = false
@@ -92,6 +97,21 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    /** Eine Song-Datei, die eine andere App an clikr schickt (Öffnen mit / Teilen), zum Import vormerken. */
+    private fun handleIntent(intent: Intent?) {
+        val uri = when (intent?.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            else -> null
+        } ?: return
+        (application as ClikrApp).container.pendingImport.value = uri
     }
 
     /** Bildschirm während der Wiedergabe anlassen, wenn so eingestellt. */
